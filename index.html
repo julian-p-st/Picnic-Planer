@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Picknick-Dinner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --ink: #2A2228;
+      --ink-soft: #5A4F54;
+      --paper: #FAF8F3;
+      --line: #E5DFD2;
+      --card: #FFFFFF;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+    }
+    button { font-family: inherit; }
+    input, select, textarea {
+      font-family: inherit;
+      color: var(--ink);
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 15px;
+      width: 100%;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--ink); }
+
+    .btn-primary {
+      background: var(--ink);
+      color: var(--paper);
+      border: none;
+      padding: 12px 20px;
+      border-radius: 6px;
+      font-weight: 500;
+      cursor: pointer;
+      font-size: 15px;
+      transition: opacity 0.15s;
+    }
+    .btn-primary:hover { opacity: 0.85; }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-ghost {
+      background: transparent;
+      color: var(--ink-soft);
+      border: 1px solid var(--line);
+      padding: 10px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .btn-ghost:hover { color: var(--ink); border-color: var(--ink); }
+    .btn-link {
+      background: none;
+      border: none;
+      color: var(--ink-soft);
+      cursor: pointer;
+      font-size: 13px;
+      padding: 4px 6px;
+    }
+    .btn-link:hover { color: var(--ink); }
+
+    .display { font-family: "Fraunces", Georgia, serif; font-optical-sizing: auto; }
+
+    @media (max-width: 720px) {
+      .stat-grid { grid-template-columns: 1fr !important; }
+      .form-row  { grid-template-columns: 1fr !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <script type="module">
+    // ============================================================
+    // FIREBASE CONFIG — DIESEN BLOCK ERSETZEN MIT DEINEN WERTEN
+    // (Siehe README, Schritt 3)
+    // ============================================================
+  
+    const firebaseConfig = {
+      apiKey:            "AIzaSyDVkdjpxAMUaf2mSjah__H8eruHK9i4QZ8",
+      authDomain:        "picnic-planer-ef8fc.firebaseapp.com",
+      projectId:         "picnic-planer-ef8fc",
+      storageBucket:     "picnic-planer-ef8fc.firebasestorage.app",
+      messagingSenderId: "14298952786",
+      appId:             "1:14298952786:web:cb3665f58d453cf867db8b"
+    };
+
+    // ============================================================
+    // Imports
+    // ============================================================
+    import { h, render, Fragment } from 'https://esm.sh/preact@10.22.0';
+    import { useState, useEffect, useMemo } from 'https://esm.sh/preact@10.22.0/hooks?deps=preact@10.22.0';
+    import htm from 'https://esm.sh/htm@3.1.1';
+
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+    import {
+      getFirestore, collection, doc,
+      onSnapshot, addDoc, deleteDoc, setDoc,
+      query, orderBy
+    } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+    const html = htm.bind(h);
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // ============================================================
+    // Constants
+    // ============================================================
+    const CATEGORIES = [
+      { id: 'vorspeise', name: 'Vorspeise & Salate',       color: '#5B7553', bgSoft: '#EEF2E5' },
+      { id: 'hauptgang', name: 'Hauptgang & Fingerfood',   color: '#B8643A', bgSoft: '#F8E8DA' },
+      { id: 'dessert',   name: 'Dessert',                  color: '#A04A5C', bgSoft: '#F3DEE2' },
+    ];
+
+    const TAGS = {
+      none:        { label: '—',           pill: null,          color: null     },
+      vegetarisch: { label: 'Vegetarisch', pill: 'Vegetarisch', color: '#7A9E5E' },
+      vegan:       { label: 'Vegan',       pill: 'Vegan',       color: '#3F6B33' },
+    };
+
+    const DEFAULT_SETTINGS = {
+      eventName: 'Picknick-Dinner',
+      eventDate: '',
+      targets:   { vorspeise: 7, hauptgang: 7, dessert: 6 },
+    };
+
+    const MY_NAME_KEY = 'potluck-myname';
+
+    // ============================================================
+    // Helpers
+    // ============================================================
+    function findSimilar(dish, entries) {
+      const d = dish.toLowerCase().trim();
+      if (d.length < 4) return null;
+      return entries.find(e => {
+        const ed = e.dish.toLowerCase();
+        return ed === d || ed.includes(d) || (d.length > 5 && d.includes(ed));
+      });
+    }
+
+    function formatRelative(ts) {
+      if (!ts) return '';
+      const diff = Date.now() - ts;
+      const m = Math.floor(diff / 60000);
+      if (m < 1) return 'gerade eben';
+      if (m < 60) return `vor ${m} Min`;
+      const hr = Math.floor(m / 60);
+      if (hr < 24) return `vor ${hr} Std`;
+      const d = Math.floor(hr / 24);
+      return `vor ${d} Tag${d === 1 ? '' : 'en'}`;
+    }
+
+    // ============================================================
+    // App
+    // ============================================================
+    function PotluckPlanner() {
+      const [entries, setEntries]   = useState([]);
+      const [settings, setSettings] = useState(DEFAULT_SETTINGS);
+      const [loading, setLoading]   = useState(true);
+      const [connError, setConnError] = useState(false);
+
+      const [name, setName]           = useState(localStorage.getItem(MY_NAME_KEY) || '');
+      const [dish, setDish]           = useState('');
+      const [category, setCategory]   = useState('hauptgang');
+      const [tag, setTag]             = useState('none');
+      const [note, setNote]           = useState('');
+      const [showForm, setShowForm]   = useState(false);
+      const [submitting, setSubmitting] = useState(false);
+      const [formError, setFormError] = useState('');
+
+      const [editingSettings, setEditingSettings] = useState(false);
+      const [tempSettings, setTempSettings]       = useState(DEFAULT_SETTINGS);
+
+      // Subscribe to Firestore
+      useEffect(() => {
+        const entriesQ = query(collection(db, 'entries'), orderBy('addedAt'));
+        const unsubEntries = onSnapshot(
+          entriesQ,
+          (snap) => {
+            setEntries(snap.docs.map(d => ({ id: d.id, ...d.data() })));
+            setLoading(false);
+            setConnError(false);
+          },
+          (err) => {
+            console.error('entries listener', err);
+            setConnError(true);
+            setLoading(false);
+          }
+        );
+
+        const unsubSettings = onSnapshot(
+          doc(db, 'settings', 'main'),
+          (snap) => {
+            if (snap.exists()) {
+              const data = snap.data();
+              setSettings({
+                ...DEFAULT_SETTINGS,
+                ...data,
+                targets: { ...DEFAULT_SETTINGS.targets, ...(data.targets || {}) }
+              });
+            }
+          },
+          (err) => console.error('settings listener', err)
+        );
+
+        return () => { unsubEntries(); unsubSettings(); };
+      }, []);
+
+      // Persist own name to localStorage
+      useEffect(() => {
+        if (name.trim()) localStorage.setItem(MY_NAME_KEY, name.trim());
+      }, [name]);
+
+      const counts = useMemo(() => {
+        const c = { vorspeise: 0, hauptgang: 0, dessert: 0 };
+        entries.forEach(e => { if (c[e.category] !== undefined) c[e.category]++; });
+        return c;
+      }, [entries]);
+
+      const tagCounts = useMemo(() => {
+        const c = { vegetarisch: 0, vegan: 0 };
+        entries.forEach(e => { if (e.tag && c[e.tag] !== undefined) c[e.tag]++; });
+        return c;
+      }, [entries]);
+
+      const grouped = useMemo(() => {
+        const g = { vorspeise: [], hauptgang: [], dessert: [] };
+        entries.forEach(e => { if (g[e.category]) g[e.category].push(e); });
+        return g;
+      }, [entries]);
+
+      const similar = useMemo(() => findSimilar(dish, entries), [dish, entries]);
+
+      async function handleAdd() {
+        setFormError('');
+        if (!name.trim()) return setFormError('Bitte trag deinen Namen ein.');
+        if (!dish.trim()) return setFormError('Was bringst du mit?');
+
+        setSubmitting(true);
+        try {
+          await addDoc(collection(db, 'entries'), {
+            name: name.trim(),
+            dish: dish.trim(),
+            category,
+            tag,
+            note: note.trim(),
+            addedAt: Date.now()
+          });
+          setDish('');
+          setNote('');
+          setTag('none');
+          setShowForm(false);
+        } catch (e) {
+          console.error(e);
+          setFormError('Speichern fehlgeschlagen — bitte später nochmal versuchen.');
+        } finally {
+          setSubmitting(false);
+        }
+      }
+
+      async function handleDelete(entry) {
+        if (!window.confirm(`„${entry.dish}" von ${entry.name} wirklich entfernen?`)) return;
+        try {
+          await deleteDoc(doc(db, 'entries', entry.id));
+        } catch (e) {
+          console.error(e);
+          window.alert('Löschen fehlgeschlagen.');
+        }
+      }
+
+      function openSettings() {
+        setTempSettings(settings);
+        setEditingSettings(true);
+      }
+
+      async function handleSaveSettings() {
+        try {
+          await setDoc(doc(db, 'settings', 'main'), tempSettings);
+          setEditingSettings(false);
+        } catch (e) {
+          console.error(e);
+          window.alert('Speichern der Einstellungen fehlgeschlagen.');
+        }
+      }
+
+      // ---------- Loading state ----------
+      if (loading) {
+        return html`
+          <div style=${{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100vh' }}>
+            <div class="display" style=${{ fontSize: '20px', fontStyle: 'italic', color: 'var(--ink-soft)' }}>
+              einen Moment…
+            </div>
+          </div>
+        `;
+      }
+
+      // ---------- Render ----------
+      return html`
+        <div style=${{ maxWidth: '820px', margin: '0 auto', padding: '40px 24px 80px' }}>
+
+          <!-- Header -->
+          <header style=${{ marginBottom: '36px' }}>
+            <div style=${{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '16px' }}>
+              <div>
+                <div style=${{ fontSize: '11px', letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--ink-soft)', marginBottom: '8px' }}>
+                  Wer bringt was mit
+                </div>
+                <h1 class="display" style=${{ fontSize: 'clamp(36px, 6vw, 54px)', fontWeight: 500, lineHeight: 1.05, margin: 0, letterSpacing: '-0.02em' }}>
+                  ${settings.eventName}
+                </h1>
+                ${settings.eventDate && html`
+                  <div class="display" style=${{ fontSize: '18px', fontStyle: 'italic', color: 'var(--ink-soft)', marginTop: '8px' }}>
+                    ${settings.eventDate}
+                  </div>
+                `}
+              </div>
+              <button class="btn-link" onClick=${openSettings} style=${{ flexShrink: 0, marginTop: '4px' }}>
+                bearbeiten
+              </button>
+            </div>
+            <div style=${{ marginTop: '20px', fontSize: '14px', color: 'var(--ink-soft)' }}>
+              ${entries.length === 0
+                ? 'Noch leer — sei der oder die erste.'
+                : `${entries.length} Beitrag${entries.length === 1 ? '' : 'e'} · ${tagCounts.vegan} vegan · ${tagCounts.vegetarisch} vegetarisch`}
+            </div>
+          </header>
+
+          ${connError && html`
+            <div style=${{ background: '#FBE8DC', color: '#7A3A1F', padding: '12px', borderRadius: '6px', marginBottom: '20px', fontSize: '14px' }}>
+              Verbindung zum Server gerade gestört. Bitte Firebase-Konfiguration und Security Rules prüfen.
+            </div>
+          `}
+
+          <!-- Balance overview -->
+          <section class="stat-grid" style=${{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px', marginBottom: '32px' }}>
+            ${CATEGORIES.map(cat => {
+              const count = counts[cat.id];
+              const target = settings.targets[cat.id] || 5;
+              const filled = Math.min(count, target);
+              const overflow = Math.max(0, count - target);
+              return html`
+                <div key=${cat.id} style=${{
+                  background: cat.bgSoft,
+                  borderRadius: '10px',
+                  padding: '20px 18px',
+                  border: `1px solid ${cat.color}20`,
+                }}>
+                  <div style=${{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: '10px' }}>
+                    <span class="display" style=${{ fontSize: '38px', fontWeight: 500, color: cat.color, lineHeight: 1 }}>${count}</span>
+                    <span class="display" style=${{ fontStyle: 'italic', fontSize: '16px', color: 'var(--ink-soft)' }}>Ziel ${target}</span>
+                  </div>
+                  <div style=${{ display: 'flex', gap: '4px', marginBottom: '12px' }}>
+                    ${Array.from({ length: target }).map((_, i) => html`
+                      <div key=${i} style=${{
+                        flex: 1,
+                        height: '6px',
+                        borderRadius: '3px',
+                        background: i < filled ? cat.color : `${cat.color}25`,
+                      }}></div>
+                    `)}
+                    ${overflow > 0 && html`
+                      <div style=${{ fontSize: '11px', color: cat.color, fontWeight: 600, alignSelf: 'center', marginLeft: '4px' }}>+${overflow}</div>
+                    `}
+                  </div>
+                  <div style=${{ fontSize: '13px', color: 'var(--ink)', fontWeight: 500 }}>${cat.name}</div>
+                </div>
+              `;
+            })}
+          </section>
+
+          <!-- Add button / form -->
+          ${!showForm ? html`
+            <div style=${{ marginBottom: '36px', textAlign: 'center' }}>
+              <button class="btn-primary" onClick=${() => setShowForm(true)} style=${{ padding: '14px 28px', fontSize: '16px' }}>
+                + Beitrag eintragen
+              </button>
+            </div>
+          ` : html`
+            <section style=${{
+              background: 'var(--card)',
+              border: '1px solid var(--line)',
+              borderRadius: '10px',
+              padding: '24px',
+              marginBottom: '36px',
+            }}>
+              <div class="display" style=${{ fontSize: '22px', fontWeight: 500, marginBottom: '20px', letterSpacing: '-0.01em' }}>
+                Was bringst du mit?
+              </div>
+
+              <div class="form-row" style=${{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
+                <div>
+                  <label style=${{ fontSize: '12px', color: 'var(--ink-soft)', display: 'block', marginBottom: '6px' }}>Dein Name</label>
+                  <input value=${name} onInput=${(e) => setName(e.target.value)} placeholder="z.B. Anna" />
+                </div>
+                <div>
+                  <label style=${{ fontSize: '12px', color: 'var(--ink-soft)', display: 'block', marginBottom: '6px' }}>Gericht</label>
+                  <input value=${dish} onInput=${(e) => setDish(e.target.value)} placeholder="z.B. Kartoffelsalat" />
+                </div>
+              </div>
+
+              ${similar && html`
+                <div style=${{ background: '#FBF1D9', color: '#6B5418', padding: '10px', borderRadius: '6px', fontSize: '13px', marginBottom: '12px' }}>
+                  Achtung: <strong>„${similar.dish}"</strong> bringt ${similar.name} bereits mit. Trotzdem eintragen? Geht — aber vielleicht reden?
+                </div>
+              `}
+
+              <div class="form-row" style=${{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
+                <div>
+                  <label style=${{ fontSize: '12px', color: 'var(--ink-soft)', display: 'block', marginBottom: '6px' }}>Kategorie</label>
+                  <select value=${category} onChange=${(e) => setCategory(e.target.value)}>
+                    ${CATEGORIES.map(c => html`<option key=${c.id} value=${c.id}>${c.name}</option>`)}
+                  </select>
+                </div>
+                <div>
+                  <label style=${{ fontSize: '12px', color: 'var(--ink-soft)', display: 'block', marginBottom: '6px' }}>Ernährung</label>
+                  <select value=${tag} onChange=${(e) => setTag(e.target.value)}>
+                    ${Object.entries(TAGS).map(([k, v]) => html`<option key=${k} value=${k}>${v.label}</option>`)}
+                  </select>
+                </div>
+              </div>
+
+              <div style=${{ marginBottom: '16px' }}>
+                <label style=${{ fontSize: '12px', color: 'var(--ink-soft)', display: 'block', marginBottom: '6px' }}>
+                  Notiz (optional) — z.B. „reicht für 8" oder „mit Nüssen"
+                </label>
+                <input value=${note} onInput=${(e) => setNote(e.target.value)} placeholder="" />
+              </div>
+
+              ${formError && html`
+                <div style=${{ color: '#A03A2C', fontSize: '13px', marginBottom: '12px' }}>${formError}</div>
+              `}
+
+              <div style=${{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
+                <button class="btn-ghost" onClick=${() => { setShowForm(false); setFormError(''); }}>Abbrechen</button>
+                <button class="btn-primary" onClick=${handleAdd} disabled=${submitting}>
+                  ${submitting ? 'Speichere…' : 'Eintragen'}
+                </button>
+              </div>
+            </section>
+          `}
+
+          <!-- Entry lists by category -->
+          ${CATEGORIES.map(cat => {
+            const items = grouped[cat.id];
+            return html`
+              <section key=${cat.id} style=${{ marginBottom: '36px' }}>
+                <div style=${{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: '14px', paddingBottom: '10px', borderBottom: '1px solid var(--line)' }}>
+                  <h2 class="display" style=${{ fontSize: '22px', fontWeight: 500, color: cat.color, margin: 0, letterSpacing: '-0.01em' }}>
+                    ${cat.name}
+                  </h2>
+                  <span style=${{ fontSize: '13px', color: 'var(--ink-soft)' }}>${items.length}</span>
+                </div>
+
+                ${items.length === 0 ? html`
+                  <div class="display" style=${{ fontStyle: 'italic', color: 'var(--ink-soft)', fontSize: '15px', padding: '8px 0' }}>
+                    Noch nichts. Übernimmst du das?
+                  </div>
+                ` : html`
+                  <ul style=${{ listStyle: 'none', padding: 0, margin: 0 }}>
+                    ${items.map(entry => html`
+                      <li key=${entry.id} style=${{ display: 'flex', alignItems: 'flex-start', gap: '12px', padding: '12px 0', borderBottom: '1px solid #E5DFD280' }}>
+                        <div style=${{ flex: 1, minWidth: 0 }}>
+                          <div style=${{ display: 'flex', alignItems: 'baseline', gap: '10px', flexWrap: 'wrap' }}>
+                            <span style=${{ fontSize: '16px', fontWeight: 500, color: 'var(--ink)' }}>${entry.dish}</span>
+                            ${entry.tag !== 'none' && TAGS[entry.tag] && html`
+                              <span style=${{
+                                fontSize: '11px',
+                                fontWeight: 600,
+                                letterSpacing: '0.04em',
+                                textTransform: 'uppercase',
+                                color: TAGS[entry.tag].color,
+                                border: `1px solid ${TAGS[entry.tag].color}50`,
+                                padding: '2px 7px',
+                                borderRadius: '3px',
+                              }}>${TAGS[entry.tag].pill}</span>
+                            `}
+                          </div>
+                          <div style=${{ fontSize: '13px', color: 'var(--ink-soft)', marginTop: '3px' }}>
+                            ${entry.name}
+                            ${entry.note && html`<${Fragment}> · <span style=${{ fontStyle: 'italic' }}>${entry.note}</span><//>`}
+                          </div>
+                        </div>
+                        <button
+                          class="btn-link"
+                          onClick=${() => handleDelete(entry)}
+                          title="hinzugefügt ${formatRelative(entry.addedAt)}"
+                          style=${{ fontSize: '18px', lineHeight: 1, color: 'var(--ink-soft)' }}
+                        >×</button>
+                      </li>
+                    `)}
+                  </ul>
+                `}
+              </section>
+            `;
+          })}
+
+          <!-- Footer -->
+          <footer style=${{ marginTop: '60px', paddingTop: '24px', borderTop: '1px solid var(--line)', fontSize: '12px', color: 'var(--ink-soft)', lineHeight: 1.5 }}>
+            Alle mit dem Link sehen und können bearbeiten. Getränke bringt jede:r selbst mit.
+            Änderungen erscheinen live bei allen.
+          </footer>
+
+          <!-- Settings modal -->
+          ${editingSettings && html`
+            <div
+              onClick=${() => setEditingSettings(false)}
+              style=${{ position: 'fixed', inset: 0, background: 'rgba(42,34,40,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px', zIndex: 50 }}
+            >
+              <div
+                onClick=${(e) => e.stopPropagation()}
+                style=${{ background: 'var(--paper)', borderRadius: '10px', padding: '28px', maxWidth: '480px', width: '100%' }}
+              >
+                <h2 class="display" style=${{ fontSize: '24px', fontWeight: 500, margin: '0 0 20px', letterSpacing: '-0.01em' }}>
+                  Einstellungen
+                </h2>
+
+                <div style=${{ marginBottom: '14px' }}>
+                  <label style=${{ fontSize: '12px', color: 'var(--ink-soft)', display: 'block', marginBottom: '6px' }}>Name der Veranstaltung</label>
+                  <input
+                    value=${tempSettings.eventName}
+                    onInput=${(e) => setTempSettings({ ...tempSettings, eventName: e.target.value })}
+                  />
+                </div>
+
+                <div style=${{ marginBottom: '20px' }}>
+                  <label style=${{ fontSize: '12px', color: 'var(--ink-soft)', display: 'block', marginBottom: '6px' }}>Datum / Uhrzeit (frei formatierbar)</label>
+                  <input
+                    value=${tempSettings.eventDate}
+                    onInput=${(e) => setTempSettings({ ...tempSettings, eventDate: e.target.value })}
+                    placeholder="z.B. Samstag, 4. Juli · 18:00"
+                  />
+                </div>
+
+                <div style=${{ marginBottom: '24px' }}>
+                  <div style=${{ fontSize: '12px', color: 'var(--ink-soft)', marginBottom: '10px' }}>Zielanzahl pro Kategorie</div>
+                  ${CATEGORIES.map(cat => html`
+                    <div key=${cat.id} style=${{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '8px' }}>
+                      <span style=${{ fontSize: '14px', color: 'var(--ink)', flex: 1 }}>${cat.name}</span>
+                      <input
+                        type="number"
+                        min="1"
+                        max="30"
+                        value=${tempSettings.targets[cat.id]}
+                        onInput=${(e) => setTempSettings({
+                          ...tempSettings,
+                          targets: { ...tempSettings.targets, [cat.id]: parseInt(e.target.value) || 1 }
+                        })}
+                        style=${{ width: '70px' }}
+                      />
+                    </div>
+                  `)}
+                </div>
+
+                <div style=${{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
+                  <button class="btn-ghost" onClick=${() => setEditingSettings(false)}>Abbrechen</button>
+                  <button class="btn-primary" onClick=${handleSaveSettings}>Speichern</button>
+                </div>
+              </div>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    render(h(PotluckPlanner), document.getElementById('app'));
+  </script>
+</body>
+</html>
