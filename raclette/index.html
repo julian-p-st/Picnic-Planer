@@ -675,40 +675,30 @@
         return out;
       }, [grouped]);
 
-      // Status-Ampel: eine ehrliche Einschätzung, ob das Raclette steht
+      // Status-Ampel: realistische Einschätzung, keine Vorschrift
       const status = useMemo(() => {
         const normRac = grouped.raclette.map(e => normalizeForMatch(e.dish));
         const hasKaese = normRac.some(n => /kaese|feta|mozzarella|hirten/.test(n));
-        const hasGemuese = normRac.some(n =>
-          /champignon|paprika|zucchini|tomate|brokkoli|mais|zwiebel|lauch|spinat|aubergine|ananas|pilz|gemuese/.test(n)
-        );
         const normDrum = grouped.drumherum.map(e => normalizeForMatch(e.dish));
         const hasBeilage = normDrum.some(n => /kartoffel|baguette|brot|fladen/.test(n));
-        const hasSekt = grouped.getraenke.some(e =>
-          /sekt|prosecco|champagner/i.test(e.dish)
-        );
         const nRac = grouped.raclette.length;
         const nGet = grouped.getraenke.length;
 
-        if (!hasKaese) {
-          return { level: 'red', label: 'Noch nicht bereit', hint: 'Noch kein Käse eingetragen. Ohne Käse geht nichts.' };
+        // Rot: ohne Käse oder sehr wenige Zutaten wird's kein Raclette
+        if (!hasKaese || nRac < 2) {
+          return { level: 'red', label: 'Noch zu wenig für einen Abend', hint: null };
         }
-        if (!hasBeilage) {
-          return { level: 'red', label: 'Noch nicht bereit', hint: 'Kartoffeln oder Brot fehlen als Beilage.' };
+
+        // Gelb: Grundstock da, aber Lücken wo es realistisch knapp werden könnte
+        if (nRac < 4 || !hasBeilage || nGet === 0) {
+          let hint = null;
+          if (!hasBeilage) hint = 'Beilagen noch dünn.';
+          else if (nGet === 0) hint = 'Getränke-Sektion ist noch leer.';
+          else if (nRac < 4) hint = 'Zutaten für den Grill eher sparsam.';
+          return { level: 'yellow', label: 'Knapp, sollte aber gehen', hint };
         }
-        if (!hasGemuese) {
-          return { level: 'yellow', label: 'Kommt zusammen', hint: 'Noch kein Gemüse fürs Pfännchen.' };
-        }
-        if (nGet === 0) {
-          return { level: 'yellow', label: 'Kommt zusammen', hint: 'Noch keine Getränke zugesagt.' };
-        }
-        if (!hasSekt) {
-          return { level: 'yellow', label: 'Kommt zusammen', hint: 'Für Mitternacht wäre Sekt oder Prosecco gut.' };
-        }
-        if (nRac < 5) {
-          return { level: 'yellow', label: 'Kommt zusammen', hint: 'Mehr Vielfalt beim Grill wäre schön (mehr Gemüse oder Käse).' };
-        }
-        return { level: 'green', label: 'Steht', hint: null };
+
+        return { level: 'green', label: 'Sollte reichen', hint: null };
       }, [grouped]);
 
       const similar = useMemo(() => findSimilar(dish, entries), [dish, entries]);
