@@ -137,12 +137,12 @@
     // Constants
     // ============================================================
     const CATEGORIES = [
-      { id: 'kaese_pfaennchen', name: 'Käse & Pfännchen', color: '#C8912E', emptyNudge: 'Wer übernimmt Käse, Gemüse oder Fleisch fürs Pfännchen?' },
-      { id: 'drumherum',        name: 'Drumherum',        color: '#5B7553', emptyNudge: 'Noch kein Brot, keine Kartoffeln, keine Dips eingetragen.' },
-      { id: 'extras',           name: 'Extras',           color: '#8B5C9E', emptyNudge: 'Kein Sekt, kein Dessert, keine Getränke zugesagt.' },
+      { id: 'raclette',   name: 'Raclette-Zutaten & Käse', color: '#C8912E', emptyNudge: 'Wer bringt Käse, Fleisch oder Gemüse fürs Pfännchen?' },
+      { id: 'drumherum',  name: 'Drumherum',               color: '#5B7553', emptyNudge: 'Noch keine Kartoffeln, kein Brot, keine Salate oder Dips.' },
+      { id: 'snacks',     name: 'Snacks',                  color: '#B8643A', emptyNudge: 'Was zum Knabbern vorm Essen oder während des Spielens?' },
+      { id: 'getraenke',  name: 'Getränke',                color: '#4A6B8E', emptyNudge: 'Noch nichts Flüssiges zugesagt.' },
+      { id: 'spass',      name: 'Spiele & Silvester-Spaß', color: '#D4A64D', emptyNudge: 'Wunderkerzen, Kartenspiel, Bleigießen-Ersatz, Playlist…' },
     ];
-
-    const EQUIPMENT_CAT = { id: 'equipment', name: 'Equipment', color: '#6B6B70' };
 
     const TAGS = {
       none:        { label: '—',           dot: null     },
@@ -152,45 +152,63 @@
 
     // Vordefinierte Items für schnelles Eintragen
     const SUGGESTIONS = {
-      kaese_pfaennchen: [
+      raclette: [
         { dish: 'Raclette-Käse',          tag: 'vegetarisch' },
         { dish: 'Raclette-Käse (Pfeffer)', tag: 'vegetarisch' },
+        { dish: 'Räucher-Raclette',       tag: 'vegetarisch' },
         { dish: 'Hirtenkäse',             tag: 'vegetarisch' },
         { dish: 'Champignons',            tag: 'vegan' },
         { dish: 'Paprika',                tag: 'vegan' },
-        { dish: 'Mais',                   tag: 'vegan' },
         { dish: 'Zwiebeln',               tag: 'vegan' },
+        { dish: 'Mais',                   tag: 'vegan' },
         { dish: 'Ananas',                 tag: 'vegan' },
         { dish: 'Schinken',               tag: 'none' },
         { dish: 'Speck',                  tag: 'none' },
         { dish: 'Salami',                 tag: 'none' },
+        { dish: 'Räucherlachs',           tag: 'none' },
       ],
       drumherum: [
         { dish: 'Baguette',          tag: 'vegan' },
         { dish: 'Vollkornbrot',      tag: 'vegan' },
         { dish: 'Kartoffeln',        tag: 'vegan' },
+        { dish: 'Blattsalat',        tag: 'vegan' },
+        { dish: 'Feldsalat',         tag: 'vegan' },
         { dish: 'Cornichons',        tag: 'vegan' },
         { dish: 'Silberzwiebeln',    tag: 'vegan' },
         { dish: 'Oliven',            tag: 'vegan' },
-        { dish: 'Blattsalat',        tag: 'vegan' },
         { dish: 'Knoblauch-Dip',     tag: 'vegetarisch' },
         { dish: 'Cocktail-Sauce',    tag: 'vegetarisch' },
+        { dish: 'Senf',              tag: 'vegan' },
       ],
-      extras: [
+      snacks: [
+        { dish: 'Chips',             tag: 'vegan' },
+        { dish: 'Nüsse',             tag: 'vegan' },
+        { dish: 'Salzbrezeln',       tag: 'vegan' },
+        { dish: 'Käsewürfel',        tag: 'vegetarisch' },
+        { dish: 'Weintrauben',       tag: 'vegan' },
+        { dish: 'Rohkost & Dip',     tag: 'vegetarisch' },
+        { dish: 'Gummibärchen',      tag: 'none' },
+        { dish: 'Schokolade',        tag: 'vegetarisch' },
+        { dish: 'Berliner / Krapfen', tag: 'vegetarisch' },
+      ],
+      getraenke: [
         { dish: 'Sekt',              tag: 'none' },
         { dish: 'Rotwein',           tag: 'none' },
         { dish: 'Weißwein',          tag: 'none' },
         { dish: 'Bier',              tag: 'none' },
         { dish: 'Mineralwasser',     tag: 'vegan' },
-        { dish: 'Tiramisu',          tag: 'vegetarisch' },
-        { dish: 'Obstsalat',         tag: 'vegan' },
-        { dish: 'Schokolade',        tag: 'vegetarisch' },
+        { dish: 'Saft',              tag: 'vegan' },
+        { dish: 'Alkoholfreies Bier', tag: 'none' },
       ],
-      equipment: [
-        { dish: 'Raclette-Gerät',      tag: 'none' },
-        { dish: 'Verlängerungskabel',  tag: 'none' },
-        { dish: 'Pfännchen (extra)',   tag: 'none' },
-        { dish: 'Holzspatel',          tag: 'none' },
+      spass: [
+        { dish: 'Wunderkerzen',             tag: 'none' },
+        { dish: 'Kartenspiel (UNO, Skat…)', tag: 'none' },
+        { dish: 'Brettspiel',               tag: 'none' },
+        { dish: 'Wachsgießen / Bleigießen-Ersatz', tag: 'none' },
+        { dish: 'Papphütchen & Luftschlangen', tag: 'none' },
+        { dish: 'Vorsätze-Zettel',          tag: 'none' },
+        { dish: 'Playlist / Musik',         tag: 'none' },
+        { dish: 'Dinner for One',           tag: 'none' },
       ],
     };
 
@@ -434,30 +452,11 @@
       }, [entries]);
 
       const grouped = useMemo(() => {
-        const g = {
-          ...Object.fromEntries(CATEGORIES.map(cat => [cat.id, []])),
-          equipment: [],
-        };
+        const g = Object.fromEntries(CATEGORIES.map(cat => [cat.id, []]));
         entries.forEach(e => { if (g[e.category]) g[e.category].push(e); });
         Object.values(g).forEach(list => list.sort((a, b) => a.addedAt - b.addedAt));
         return g;
       }, [entries]);
-
-      const uniqueContributors = useMemo(() => {
-        return new Set(entries.map(e => e.name.toLowerCase().trim())).size;
-      }, [entries]);
-
-      // Welche Standard-Equipment-Items sind bereits zugesagt?
-      const equipmentStatus = useMemo(() => {
-        const committedMap = new Map();
-        grouped.equipment.forEach(e => {
-          const n = normalizeForMatch(e.dish);
-          if (!committedMap.has(n)) committedMap.set(n, e);
-        });
-        const standardSet = new Set(SUGGESTIONS.equipment.map(s => normalizeForMatch(s.dish)));
-        const custom = grouped.equipment.filter(e => !standardSet.has(normalizeForMatch(e.dish)));
-        return { committedMap, custom };
-      }, [grouped.equipment]);
 
       const similar = useMemo(() => findSimilar(dish, entries), [dish, entries]);
 
@@ -590,44 +589,6 @@
             </div>
           `}
 
-          <!-- Equipment checklist -->
-          <section style=${{ marginBottom: '40px' }}>
-            <div style=${{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: '14px' }}>
-              <h2 class="display" style=${{ fontSize: '13px', fontWeight: 600, color: 'var(--ink-soft)', textTransform: 'uppercase', letterSpacing: '0.14em', margin: 0 }}>
-                Equipment
-              </h2>
-              <button class="btn-link" onClick=${() => { setCategory('equipment'); setShowForm(true); }} style=${{ fontSize: '13px' }}>
-                + eigenes Item
-              </button>
-            </div>
-            <div style=${{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-              ${SUGGESTIONS.equipment.map(sug => {
-                const committed = equipmentStatus.committedMap.get(normalizeForMatch(sug.dish));
-                return html`
-                  <${EquipmentItem}
-                    key=${sug.dish}
-                    label=${sug.dish}
-                    committed=${committed}
-                    onCommit=${() => handleQuickAdd(sug, 'equipment')}
-                    onDelete=${handleDelete}
-                  />
-                `;
-              })}
-              ${equipmentStatus.custom.map(entry => html`
-                <${EquipmentItem}
-                  key=${entry.id}
-                  label=${entry.dish}
-                  committed=${entry}
-                  onDelete=${handleDelete}
-                />
-              `)}
-            </div>
-            ${!name.trim() && grouped.equipment.length === 0 && html`
-              <div style=${{ marginTop: '10px', fontSize: '12px', color: 'var(--ink-soft)', fontStyle: 'italic' }}>
-                Tipp: Zum Zusagen erst „+ Beitrag eintragen" öffnen und deinen Namen hinterlassen.
-              </div>
-            `}
-          </section>
 
           <!-- Add button / form -->
           ${!showForm ? html`
@@ -655,7 +616,7 @@
                 </div>
                 <div>
                   <label style=${{ fontSize: '12px', color: 'var(--ink-soft)', display: 'block', marginBottom: '6px' }}>Was bringst du</label>
-                  <input value=${dish} onInput=${(e) => setDish(e.target.value)} placeholder=${category === 'equipment' ? 'z.B. Raclette-Gerät' : 'z.B. Raclette-Käse'} />
+                  <input value=${dish} onInput=${(e) => setDish(e.target.value)} placeholder="z.B. Raclette-Käse" />
                 </div>
               </div>
 
@@ -670,12 +631,11 @@
                   <label style=${{ fontSize: '12px', color: 'var(--ink-soft)', display: 'block', marginBottom: '6px' }}>Kategorie</label>
                   <select value=${category} onChange=${(e) => setCategory(e.target.value)}>
                     ${CATEGORIES.map(c => html`<option key=${c.id} value=${c.id}>${c.name}</option>`)}
-                    <option value="equipment">Equipment</option>
                   </select>
                 </div>
                 <div>
                   <label style=${{ fontSize: '12px', color: 'var(--ink-soft)', display: 'block', marginBottom: '6px' }}>Ernährung</label>
-                  <select value=${tag} onChange=${(e) => setTag(e.target.value)} disabled=${category === 'equipment'}>
+                  <select value=${tag} onChange=${(e) => setTag(e.target.value)} disabled=${category === 'spass'}>
                     ${Object.entries(TAGS).map(([k, v]) => html`<option key=${k} value=${k}>${v.label}</option>`)}
                   </select>
                 </div>
