@@ -137,11 +137,11 @@
     // Constants
     // ============================================================
     const CATEGORIES = [
-      { id: 'raclette',   name: 'Raclette-Zutaten & Käse', color: '#C8912E', emptyNudge: 'Wer bringt Käse, Fleisch oder Gemüse fürs Pfännchen?' },
-      { id: 'drumherum',  name: 'Drumherum',               color: '#5B7553', emptyNudge: 'Noch keine Kartoffeln, kein Brot, keine Salate oder Dips.' },
-      { id: 'snacks',     name: 'Snacks',                  color: '#B8643A', emptyNudge: 'Was zum Knabbern vorm Essen oder während des Spielens?' },
-      { id: 'getraenke',  name: 'Getränke',                color: '#4A6B8E', emptyNudge: 'Noch nichts Flüssiges zugesagt.' },
-      { id: 'spass',      name: 'Spiele & Silvester-Spaß', color: '#D4A64D', emptyNudge: 'Wunderkerzen, Kartenspiel, Bleigießen-Ersatz, Playlist…' },
+      { id: 'raclette',   name: 'Raclette-Zutaten & Käse', color: '#C8912E' },
+      { id: 'drumherum',  name: 'Drumherum',               color: '#5B7553' },
+      { id: 'snacks',     name: 'Snacks',                  color: '#B8643A' },
+      { id: 'getraenke',  name: 'Getränke',                color: '#4A6B8E' },
+      { id: 'spass',      name: 'Spiele & Silvester-Spaß', color: '#D4A64D' },
     ];
 
     const TAGS = {
@@ -150,46 +150,43 @@
       vegan:       { label: 'Vegan',       dot: '#3F6B33' },
     };
 
-    // Vordefinierte Items für schnelles Eintragen
+    // Vordefinierte Items — generisch gehalten, als Orientierung
     const SUGGESTIONS = {
       raclette: [
-        { dish: 'Raclette-Käse',          tag: 'vegetarisch' },
-        { dish: 'Raclette-Käse (Pfeffer)', tag: 'vegetarisch' },
-        { dish: 'Räucher-Raclette',       tag: 'vegetarisch' },
-        { dish: 'Hirtenkäse',             tag: 'vegetarisch' },
-        { dish: 'Champignons',            tag: 'vegan' },
-        { dish: 'Paprika',                tag: 'vegan' },
-        { dish: 'Zwiebeln',               tag: 'vegan' },
-        { dish: 'Mais',                   tag: 'vegan' },
-        { dish: 'Ananas',                 tag: 'vegan' },
-        { dish: 'Schinken',               tag: 'none' },
-        { dish: 'Speck',                  tag: 'none' },
-        { dish: 'Salami',                 tag: 'none' },
-        { dish: 'Räucherlachs',           tag: 'none' },
+        { dish: 'Raclette-Käse', tag: 'vegetarisch' },
+        { dish: 'Hirtenkäse',    tag: 'vegetarisch' },
+        { dish: 'Räucherkäse',   tag: 'vegetarisch' },
+        { dish: 'Champignons',   tag: 'vegan' },
+        { dish: 'Paprika',       tag: 'vegan' },
+        { dish: 'Zwiebeln',      tag: 'vegan' },
+        { dish: 'Mais',          tag: 'vegan' },
+        { dish: 'Ananas',        tag: 'vegan' },
+        { dish: 'Schinken',      tag: 'none' },
+        { dish: 'Speck',         tag: 'none' },
+        { dish: 'Salami',        tag: 'none' },
+        { dish: 'Räucherlachs',  tag: 'none' },
       ],
       drumherum: [
-        { dish: 'Baguette',          tag: 'vegan' },
-        { dish: 'Vollkornbrot',      tag: 'vegan' },
-        { dish: 'Kartoffeln',        tag: 'vegan' },
-        { dish: 'Blattsalat',        tag: 'vegan' },
-        { dish: 'Feldsalat',         tag: 'vegan' },
-        { dish: 'Cornichons',        tag: 'vegan' },
-        { dish: 'Silberzwiebeln',    tag: 'vegan' },
-        { dish: 'Oliven',            tag: 'vegan' },
-        { dish: 'Knoblauch-Dip',     tag: 'vegetarisch' },
-        { dish: 'Cocktail-Sauce',    tag: 'vegetarisch' },
-        { dish: 'Senf',              tag: 'vegan' },
+        { dish: 'Baguette',     tag: 'vegan' },
+        { dish: 'Vollkornbrot', tag: 'vegan' },
+        { dish: 'Kartoffeln',   tag: 'vegan' },
+        { dish: 'Blattsalat',   tag: 'vegan' },
+        { dish: 'Feldsalat',    tag: 'vegan' },
+        { dish: 'Cornichons',   tag: 'vegan' },
+        { dish: 'Oliven',       tag: 'vegan' },
+        { dish: 'Dips',         tag: 'vegetarisch' },
+        { dish: 'Senf',         tag: 'vegan' },
       ],
       snacks: [
-        { dish: 'Chips',             tag: 'vegan' },
-        { dish: 'Nüsse',             tag: 'vegan' },
-        { dish: 'Salzbrezeln',       tag: 'vegan' },
-        { dish: 'Käsewürfel',        tag: 'vegetarisch' },
-        { dish: 'Weintrauben',       tag: 'vegan' },
-        { dish: 'Rohkost & Dip',     tag: 'vegetarisch' },
-        { dish: 'Gummibärchen',      tag: 'none' },
-        { dish: 'Schokolade',        tag: 'vegetarisch' },
-        { dish: 'Berliner / Krapfen', tag: 'vegetarisch' },
+        { dish: 'Chips',        tag: 'vegan' },
+        { dish: 'Nüsse',        tag: 'vegan' },
+        { dish: 'Salzbrezeln',  tag: 'vegan' },
+        { dish: 'Käsewürfel',   tag: 'vegetarisch' },
+        { dish: 'Weintrauben',  tag: 'vegan' },
+        { dish: 'Rohkost',      tag: 'vegan' },
+        { dish: 'Gummibärchen', tag: 'none' },
+        { dish: 'Schokolade',   tag: 'vegetarisch' },
+        { dish: 'Berliner',     tag: 'vegetarisch' },
       ],
       getraenke: [
         { dish: 'Sekt',              tag: 'none' },
@@ -201,14 +198,14 @@
         { dish: 'Alkoholfreies Bier', tag: 'none' },
       ],
       spass: [
-        { dish: 'Wunderkerzen',             tag: 'none' },
-        { dish: 'Kartenspiel (UNO, Skat…)', tag: 'none' },
-        { dish: 'Brettspiel',               tag: 'none' },
-        { dish: 'Wachsgießen / Bleigießen-Ersatz', tag: 'none' },
-        { dish: 'Papphütchen & Luftschlangen', tag: 'none' },
-        { dish: 'Vorsätze-Zettel',          tag: 'none' },
-        { dish: 'Playlist / Musik',         tag: 'none' },
-        { dish: 'Dinner for One',           tag: 'none' },
+        { dish: 'Wunderkerzen',     tag: 'none' },
+        { dish: 'Kartenspiele',     tag: 'none' },
+        { dish: 'Brettspiele',      tag: 'none' },
+        { dish: 'Wachsgießen',      tag: 'none' },
+        { dish: 'Luftschlangen',    tag: 'none' },
+        { dish: 'Vorsätze-Zettel',  tag: 'none' },
+        { dish: 'Playlist',         tag: 'none' },
+        { dish: 'Dinner for One',   tag: 'none' },
       ],
     };
 
@@ -247,6 +244,38 @@
       if (hr < 24) return `vor ${hr} Std`;
       const d = Math.floor(hr / 24);
       return `vor ${d} Tag${d === 1 ? '' : 'en'}`;
+    }
+
+    // ============================================================
+    // SuggestionChip — tap-barer Vorschlag
+    // ============================================================
+    function SuggestionChip({ sug, color, onTap }) {
+      const dot = TAGS[sug.tag]?.dot;
+      return html`
+        <button
+          type="button"
+          onClick=${onTap}
+          style=${{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '6px',
+            background: 'transparent',
+            border: `1px dashed ${color}60`,
+            borderRadius: '999px',
+            padding: '5px 12px',
+            fontSize: '13px',
+            color: 'var(--ink-soft)',
+            cursor: 'pointer',
+            fontFamily: 'inherit',
+            transition: 'all 0.12s',
+          }}
+          onMouseOver=${(e) => { e.currentTarget.style.background = `${color}10`; e.currentTarget.style.borderStyle = 'solid'; e.currentTarget.style.color = 'var(--ink)'; }}
+          onMouseOut=${(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.borderStyle = 'dashed'; e.currentTarget.style.color = 'var(--ink-soft)'; }}
+        >
+          ${dot && html`<span style=${{ width: '6px', height: '6px', borderRadius: '50%', background: dot, flexShrink: 0 }}></span>`}
+          <span>${sug.dish}</span>
+        </button>
+      `;
     }
 
     // ============================================================
@@ -458,6 +487,15 @@
         return g;
       }, [entries]);
 
+      const suggestionsRemaining = useMemo(() => {
+        const out = {};
+        CATEGORIES.forEach(cat => {
+          const committed = new Set(grouped[cat.id].map(e => normalizeForMatch(e.dish)));
+          out[cat.id] = (SUGGESTIONS[cat.id] || []).filter(s => !committed.has(normalizeForMatch(s.dish)));
+        });
+        return out;
+      }, [grouped]);
+
       const similar = useMemo(() => findSimilar(dish, entries), [dish, entries]);
 
       async function handleAdd() {
@@ -481,7 +519,7 @@
           setShowForm(false);
         } catch (e) {
           console.error(e);
-          setFormError('Speichern fehlgeschlagen — bitte später nochmal versuchen.');
+          setFormError('Hat nicht geklappt. Probier es nochmal.');
         } finally {
           setSubmitting(false);
         }
@@ -497,14 +535,15 @@
         }
       }
 
-      // Direkt-Zusage aus einem Vorschlag (Suggestion-Chip).
-      // Wenn Name schon bekannt: sofort eintragen. Sonst Form öffnen und vorausfüllen.
+      // Direkt-Zusage per Suggestion-Chip.
+      // Name leer → auf Name-Feld oben fokussieren. Sonst sofort speichern.
       async function handleQuickAdd(suggestion, cat) {
         if (!name.trim()) {
-          setDish(suggestion.dish);
-          setTag(suggestion.tag || 'none');
-          setCategory(cat);
-          setShowForm(true);
+          const nameInput = document.querySelector('input[placeholder="dein Name"]');
+          if (nameInput) {
+            nameInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            setTimeout(() => nameInput.focus(), 300);
+          }
           return;
         }
         try {
@@ -553,7 +592,7 @@
         <div style=${{ maxWidth: '820px', margin: '0 auto', padding: '40px 24px 80px' }}>
 
           <!-- Header -->
-          <header style=${{ marginBottom: '36px' }}>
+          <header style=${{ marginBottom: '28px' }}>
             <div style=${{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '16px' }}>
               <div style=${{ minWidth: 0 }}>
                 <h1 class="display" style=${{
@@ -582,6 +621,39 @@
             </div>
           </header>
 
+          <!-- Name-Zeile: dauerhaft sichtbar -->
+          <section style=${{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '12px',
+            padding: '12px 16px',
+            background: '#F7F4ED',
+            borderRadius: '8px',
+            marginBottom: '32px',
+          }}>
+            <label style=${{ fontSize: '13px', color: 'var(--ink-soft)', flexShrink: 0 }}>Ich bin</label>
+            <input
+              value=${name}
+              onInput=${(e) => setName(e.target.value)}
+              placeholder="dein Name"
+              style=${{
+                background: 'transparent',
+                border: 'none',
+                borderBottom: '1px solid var(--line)',
+                borderRadius: 0,
+                padding: '4px 0',
+                fontSize: '15px',
+                fontWeight: 500,
+                color: 'var(--ink)',
+                flex: 1,
+                minWidth: 0,
+              }}
+            />
+            ${name.trim() && html`
+              <span style=${{ fontSize: '12px', color: 'var(--ink-soft)' }}>wird lokal gemerkt</span>
+            `}
+          </section>
+
 
           ${connError && html`
             <div style=${{ background: '#FBE8DC', color: '#7A3A1F', padding: '12px', borderRadius: '6px', marginBottom: '20px', fontSize: '14px' }}>
@@ -590,43 +662,37 @@
           `}
 
 
-          <!-- Add button / form -->
-          ${!showForm ? html`
-            <div style=${{ marginBottom: '40px', textAlign: 'center' }}>
-              <button class="btn-primary" onClick=${() => setShowForm(true)} style=${{ padding: '14px 28px', fontSize: '16px' }}>
-                + Beitrag eintragen
-              </button>
-            </div>
-          ` : html`
+          <!-- Form (nur für eigene Einträge mit Menge) -->
+          ${showForm && html`
             <section style=${{
               background: 'var(--card)',
               border: '1px solid var(--line)',
               borderRadius: '10px',
               padding: '24px',
-              marginBottom: '40px',
+              marginBottom: '32px',
             }}>
-              <div class="display" style=${{ fontSize: '22px', fontWeight: 500, marginBottom: '20px', letterSpacing: '-0.01em' }}>
-                Was bringst du mit?
+              <div class="display" style=${{ fontSize: '20px', fontWeight: 500, marginBottom: '20px', letterSpacing: '-0.01em' }}>
+                Eigener Eintrag
               </div>
 
               <div class="form-row" style=${{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
                 <div>
-                  <label style=${{ fontSize: '12px', color: 'var(--ink-soft)', display: 'block', marginBottom: '6px' }}>Dein Name</label>
-                  <input value=${name} onInput=${(e) => setName(e.target.value)} placeholder="z.B. Anna" />
+                  <label style=${{ fontSize: '12px', color: 'var(--ink-soft)', display: 'block', marginBottom: '6px' }}>Was</label>
+                  <input value=${dish} onInput=${(e) => setDish(e.target.value)} placeholder="Raclette-Käse, Kartenspiel…" />
                 </div>
                 <div>
-                  <label style=${{ fontSize: '12px', color: 'var(--ink-soft)', display: 'block', marginBottom: '6px' }}>Was bringst du</label>
-                  <input value=${dish} onInput=${(e) => setDish(e.target.value)} placeholder="z.B. Raclette-Käse" />
+                  <label style=${{ fontSize: '12px', color: 'var(--ink-soft)', display: 'block', marginBottom: '6px' }}>Menge (optional)</label>
+                  <input value=${note} onInput=${(e) => setNote(e.target.value)} placeholder="400g, 2 Baguettes…" />
                 </div>
               </div>
 
               ${similar && html`
                 <div style=${{ background: '#FBF1D9', color: '#6B5418', padding: '10px', borderRadius: '6px', fontSize: '13px', marginBottom: '12px' }}>
-                  Achtung: <strong>„${similar.dish}"</strong> bringt ${similar.name} bereits mit. Trotzdem eintragen? Geht — aber vielleicht reden?
+                  <strong>„${similar.dish}"</strong> steht schon auf der Liste, bringt ${similar.name}. Trotzdem eintragen?
                 </div>
               `}
 
-              <div class="form-row" style=${{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
+              <div class="form-row" style=${{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '16px' }}>
                 <div>
                   <label style=${{ fontSize: '12px', color: 'var(--ink-soft)', display: 'block', marginBottom: '6px' }}>Kategorie</label>
                   <select value=${category} onChange=${(e) => setCategory(e.target.value)}>
@@ -641,39 +707,6 @@
                 </div>
               </div>
 
-              <div style=${{ marginBottom: '16px' }}>
-                <label style=${{ fontSize: '12px', color: 'var(--ink-soft)', display: 'block', marginBottom: '6px' }}>
-                  Menge / Notiz (optional) — z.B. „400g", „2 Baguettes", „mit Nüssen"
-                </label>
-                <input value=${note} onInput=${(e) => setNote(e.target.value)} placeholder="" />
-              </div>
-
-              ${SUGGESTIONS[category] && SUGGESTIONS[category].length > 0 && html`
-                <div style=${{ marginBottom: '16px' }}>
-                  <label style=${{ fontSize: '12px', color: 'var(--ink-soft)', display: 'block', marginBottom: '8px' }}>
-                    Schnell-Auswahl — Tap übernimmt Gericht und Ernährung
-                  </label>
-                  <div style=${{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-                    ${SUGGESTIONS[category].map(sug => html`
-                      <button
-                        key=${sug.dish}
-                        type="button"
-                        onClick=${() => { setDish(sug.dish); setTag(sug.tag || 'none'); }}
-                        style=${{
-                          background: '#F7F4ED',
-                          border: '1px solid var(--line)',
-                          borderRadius: '999px',
-                          padding: '4px 10px',
-                          fontSize: '13px',
-                          color: 'var(--ink)',
-                          cursor: 'pointer',
-                        }}
-                      >${sug.dish}</button>
-                    `)}
-                  </div>
-                </div>
-              `}
-
               ${formError && html`
                 <div style=${{ color: '#A03A2C', fontSize: '13px', marginBottom: '12px' }}>${formError}</div>
               `}
@@ -681,36 +714,51 @@
               <div style=${{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
                 <button class="btn-ghost" onClick=${() => { setShowForm(false); setFormError(''); }}>Abbrechen</button>
                 <button class="btn-primary" onClick=${handleAdd} disabled=${submitting}>
-                  ${submitting ? 'Speichere…' : 'Eintragen'}
+                  ${submitting ? 'Speichere' : 'Eintragen'}
                 </button>
               </div>
             </section>
           `}
 
-          <!-- Food sections as chip rows -->
+          <!-- Food sections -->
           ${CATEGORIES.map(cat => {
             const items = grouped[cat.id];
+            const remaining = suggestionsRemaining[cat.id] || [];
             return html`
-              <section key=${cat.id} style=${{ marginBottom: '32px' }}>
+              <section key=${cat.id} style=${{ marginBottom: '36px' }}>
                 <div style=${{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: '14px', gap: '12px' }}>
                   <h2 class="display" style=${{ fontSize: '13px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.14em', color: cat.color, margin: 0 }}>
                     ${cat.name}
                     ${items.length > 0 && html`<span style=${{ color: 'var(--ink-soft)', fontWeight: 400, marginLeft: '8px', letterSpacing: 'normal' }}>· ${items.length}</span>`}
                   </h2>
                   <button class="btn-link" onClick=${() => { setCategory(cat.id); setShowForm(true); }} style=${{ fontSize: '13px' }}>
-                    + hinzufügen
+                    + eigenes
                   </button>
                 </div>
 
-                ${items.length === 0 ? html`
-                  <div style=${{ fontSize: '14px', color: 'var(--ink-soft)', fontStyle: 'italic' }}>
-                    ${cat.emptyNudge}
-                  </div>
-                ` : html`
-                  <div class="chip-grid">
+                ${items.length > 0 && html`
+                  <div class="chip-grid" style=${{ marginBottom: remaining.length > 0 ? '14px' : '0' }}>
                     ${items.map(entry => html`
                       <${Chip} key=${entry.id} entry=${entry} color=${cat.color} onDelete=${handleDelete} />
                     `)}
+                  </div>
+                `}
+
+                ${remaining.length > 0 && html`
+                  <div>
+                    <div style=${{ fontSize: '12px', color: 'var(--ink-soft)', marginBottom: '8px' }}>
+                      ${items.length === 0 ? 'Zum Mitbringen, tippen' : 'Noch offen'}
+                    </div>
+                    <div style=${{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                      ${remaining.map(sug => html`
+                        <${SuggestionChip}
+                          key=${sug.dish}
+                          sug=${sug}
+                          color=${cat.color}
+                          onTap=${() => handleQuickAdd(sug, cat.id)}
+                        />
+                      `)}
+                    </div>
                   </div>
                 `}
               </section>
