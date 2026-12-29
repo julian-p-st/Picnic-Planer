@@ -737,19 +737,29 @@
         const tooThinDrum = nDrum < 3;
         const noGet = nGet === 0;
         const nothingToDrink = nGet > 0 && getraenkeBasis.length === 0;
+        const thinBasis = getraenkeBasis.length === 1;
 
-        if (tooFewPfaennchen || tooThinDrum || noGet || nothingToDrink) {
+        if (tooFewPfaennchen || tooThinDrum || noGet || nothingToDrink || thinBasis) {
           let hint = null;
           if (noGet) hint = 'Getränke noch nicht geklärt.';
           else if (nothingToDrink) hint = `Bisher nur ${getraenkeSonstige[0].dish} — fehlt was Alkoholfreies für zwischendurch.`;
+          else if (thinBasis) hint = `Nur ${getraenkeBasis[0].dish} als Basis — ein zweites alkoholfreies Getränk wäre gut.`;
           else if (tooFewPfaennchen) hint = 'Noch wenig Auswahl fürs Pfännchen.';
           else if (tooThinDrum) hint = 'Drumherum ist noch dünn.';
           return { level: 'yellow', label: 'Fundament steht, noch ein bisschen knapp', hint };
         }
 
-        // Grün: Essen und Trinken komplett, aber noch kein Programm drumrum
-        if (nSpass === 0) {
-          return { level: 'green', label: 'Essen und Trinken stehen', hint: 'Spiele oder was Silvestriges ist noch nicht geplant.' };
+        // Grün: Essen und Trinken komplett, aber Extras (Snacks / Spiele) fehlen
+        const nSnacks = grouped.snacks.length;
+        const noSnacks = nSnacks === 0;
+        const noSpass = nSpass === 0;
+
+        if (noSnacks || noSpass) {
+          let hint = null;
+          if (noSnacks && noSpass) hint = 'Snacks und Spiele fehlen noch.';
+          else if (noSnacks) hint = 'Snacks für zwischendurch fehlen noch.';
+          else hint = 'Spiele oder was Silvestriges ist noch nicht geplant.';
+          return { level: 'green', label: 'Essen und Trinken stehen', hint };
         }
 
         // Lila: alles beisammen
