@@ -149,13 +149,25 @@
     @media (max-width: 720px) {
       .chip-grid { grid-template-columns: 1fr !important; }
       .form-row  { grid-template-columns: 1fr !important; }
+      /* Auf Mobile: zweizeiliges Row-Layout. Oben Dish breit + Pill + Delete, unten Menge + Name */
       .list-row {
-        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) minmax(0, 1.5fr) 56px 20px;
-        gap: 8px;
+        grid-template-columns: minmax(0, 1fr) auto 20px !important;
+        grid-template-areas:
+          "dish pill del"
+          "note name name" !important;
+        row-gap: 4px !important;
+        column-gap: 10px !important;
+        padding: 12px 4px !important;
       }
-      .col-dish { font-size: 14px; }
-      .col-note { font-size: 13px; padding: 5px 6px; }
-      .col-name { font-size: 12px; }
+      .col-dish { grid-area: dish; font-size: 14px; }
+      .col-note { grid-area: note; font-size: 13px; padding: 5px 8px; width: 100%; }
+      .col-name { grid-area: name; font-size: 12px; text-align: right; align-self: center; }
+      .col-pill { grid-area: pill; align-self: center; }
+      .col-del  { grid-area: del;  align-self: center; }
+    }
+    @media (max-width: 480px) {
+      .section-head { flex-direction: column !important; align-items: flex-start !important; gap: 10px !important; }
+      .section-head button { align-self: stretch !important; }
     }
   </style>
 </head>
@@ -677,25 +689,54 @@
 
       // Status-Ampel: realistische Einschätzung, keine Vorschrift
       const status = useMemo(() => {
-        const normRac = grouped.raclette.map(e => normalizeForMatch(e.dish));
-        const hasKaese = normRac.some(n => /kaese|feta|mozzarella|hirten/.test(n));
+        // Normalisierte Käse-Erkennung in raclette-Sektion
+        const kaeseItems = grouped.raclette.filter(e => {
+          const n = normalizeForMatch(e.dish);
+          return /kaese|feta|mozzarella|hirten|ziegen|camembert|brie|gouda/.test(n);
+        });
+        const gemueseItems = grouped.raclette.filter(e => {
+          const n = normalizeForMatch(e.dish);
+          return /champignon|pilz|paprika|zucchini|tomate|brokkoli|mais|zwiebel|lauch|spinat|aubergine|ananas|gemuese|karotte|moehr|kartoffel/.test(n);
+        });
+        const fleischItems = grouped.raclette.filter(e => {
+          const n = normalizeForMatch(e.dish);
+          return /schinken|speck|salami|wurst|lachs|fleisch/.test(n);
+        });
+
+        // Beilage in drumherum (Kartoffeln/Brot ist das, was Raclette "satt" macht)
         const normDrum = grouped.drumherum.map(e => normalizeForMatch(e.dish));
         const hasBeilage = normDrum.some(n => /kartoffel|baguette|brot|fladen/.test(n));
-        const nRac = grouped.raclette.length;
-        const nGet = grouped.getraenke.length;
 
-        // Rot: ohne Käse oder sehr wenige Zutaten wird's kein Raclette
-        if (!hasKaese || nRac < 2) {
-          return { level: 'red', label: 'Noch zu wenig für einen Abend', hint: null };
+        const nKaese = kaeseItems.length;
+        const nGemueseLike = gemueseItems.length + fleischItems.length; // Fleisch zählt als Pfännchen-Zutat mit
+        const nGet = grouped.getraenke.length;
+        const nDrum = grouped.drumherum.length;
+
+        // Rot: ein echtes Fundament fehlt noch
+        if (nKaese === 0) {
+          return { level: 'red', label: 'Noch kein Raclette möglich', hint: 'Käse fehlt — ohne geht nichts.' };
+        }
+        if (nGemueseLike === 0) {
+          return { level: 'red', label: 'Noch kein Raclette möglich', hint: 'Käse allein wird langweilig. Noch nichts fürs Pfännchen dabei.' };
+        }
+        if (!hasBeilage) {
+          return { level: 'red', label: 'Noch kein Raclette möglich', hint: 'Keine Beilage zugesagt (Kartoffeln oder Brot).' };
         }
 
-        // Gelb: Grundstock da, aber Lücken wo es realistisch knapp werden könnte
-        if (nRac < 4 || !hasBeilage || nGet === 0) {
+        // Gelb: Fundament steht, aber knapp
+        // Für 6 Personen: ~2 Käsesorten, ~3 Pfännchen-Zutaten, mehr als Baguette alleine, ein paar Getränke
+        const tooFewKaese = nKaese < 2;
+        const tooFewPfaennchen = nGemueseLike < 3;
+        const tooThinDrum = nDrum < 3;
+        const noGet = nGet === 0;
+
+        if (tooFewKaese || tooFewPfaennchen || tooThinDrum || noGet) {
           let hint = null;
-          if (!hasBeilage) hint = 'Beilagen noch dünn.';
-          else if (nGet === 0) hint = 'Getränke-Sektion ist noch leer.';
-          else if (nRac < 4) hint = 'Zutaten für den Grill eher sparsam.';
-          return { level: 'yellow', label: 'Knapp, sollte aber gehen', hint };
+          if (tooFewPfaennchen) hint = 'Noch wenig Auswahl fürs Pfännchen.';
+          else if (tooFewKaese) hint = 'Nur eine Käsesorte, mehr Vielfalt wäre schön.';
+          else if (tooThinDrum) hint = 'Drumherum ist noch dünn.';
+          else if (noGet) hint = 'Getränke noch nicht geklärt.';
+          return { level: 'yellow', label: 'Fundament steht, noch ein bisschen knapp', hint };
         }
 
         return { level: 'green', label: 'Sollte reichen', hint: null };
@@ -942,8 +983,8 @@
             const remaining = suggestionsRemaining[cat.id] || [];
             return html`
               <section key=${cat.id} style=${{ marginBottom: '40px' }}>
-                <div style=${{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px', gap: '12px', paddingBottom: '10px', borderBottom: '2px solid var(--ink)' }}>
-                  <h2 class="display" style=${{ fontSize: '13px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.14em', color: 'var(--ink)', margin: 0 }}>
+                <div class="section-head" style=${{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px', gap: '12px', paddingBottom: '10px', borderBottom: '2px solid var(--ink)' }}>
+                  <h2 class="display" style=${{ fontSize: '13px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.14em', color: 'var(--ink)', margin: 0, minWidth: 0 }}>
                     ${cat.name}
                     ${items.length > 0 && html`<span style=${{ color: 'var(--ink-soft)', fontWeight: 400, marginLeft: '8px', letterSpacing: 'normal' }}>(${items.length})</span>`}
                   </h2>
@@ -960,6 +1001,8 @@
                       fontFamily: 'inherit',
                       fontWeight: 600,
                       letterSpacing: '0.02em',
+                      whiteSpace: 'nowrap',
+                      flexShrink: 0,
                     }}
                   >+ Hinzufügen</button>
                 </div>
