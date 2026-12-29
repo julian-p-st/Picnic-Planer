@@ -122,31 +122,22 @@
     // Constants
     // ============================================================
     const CATEGORIES = [
-      { id: 'kaese',       name: 'Käse',                    color: '#C8912E', bgSoft: '#F6EBD2' },
-      { id: 'beilagen',    name: 'Pfännchen-Beilagen',      color: '#5B7553', bgSoft: '#EEF2E5' },
-      { id: 'fleisch',     name: 'Fleisch & Charcuterie',   color: '#A04A3C', bgSoft: '#F3DBD5' },
-      { id: 'kartoffeln',  name: 'Kartoffeln',              color: '#8B6F47', bgSoft: '#EFE4D3' },
-      { id: 'brot',        name: 'Brot',                    color: '#B8894A', bgSoft: '#F5E8D3' },
-      { id: 'dips',        name: 'Dips & Saucen',           color: '#8B5C9E', bgSoft: '#ECDFF0' },
-      { id: 'eingelegtes', name: 'Eingelegtes',             color: '#4E7A5E', bgSoft: '#DFEBE1' },
-      { id: 'dessert',     name: 'Dessert & Süßes',         color: '#A04A5C', bgSoft: '#F3DEE2' },
-      { id: 'getraenke',   name: 'Getränke',                color: '#4A6B8E', bgSoft: '#DCE4EE' },
-      { id: 'equipment',   name: 'Equipment',               color: '#6B6B70', bgSoft: '#E6E6E8' },
+      { id: 'kaese_pfaennchen', name: 'Käse & Pfännchen-Zutaten', short: 'Käse & Pfännchen', color: '#C8912E' },
+      { id: 'drumherum',        name: 'Drumherum',                short: 'Drumherum',        color: '#5B7553' },
+      { id: 'extras',           name: 'Extras',                   short: 'Extras',           color: '#8B5C9E' },
     ];
 
+    const EQUIPMENT_CAT = { id: 'equipment', name: 'Equipment', color: '#6B6B70' };
+
     const TAGS = {
-      none:        { label: '—',           pill: null,          color: null     },
-      vegetarisch: { label: 'Vegetarisch', pill: 'Vegetarisch', color: '#7A9E5E' },
-      vegan:       { label: 'Vegan',       pill: 'Vegan',       color: '#3F6B33' },
+      none:        { label: '—',           dot: null     },
+      vegetarisch: { label: 'Vegetarisch', dot: '#7A9E5E' },
+      vegan:       { label: 'Vegan',       dot: '#3F6B33' },
     };
 
     const DEFAULT_SETTINGS = {
       eventName: 'Silvester-Raclette',
       eventDate: '',
-      targets: {
-        kaese: 5, beilagen: 7, fleisch: 4, kartoffeln: 3, brot: 3,
-        dips: 5, eingelegtes: 4, dessert: 3, getraenke: 5, equipment: 3,
-      },
     };
 
     const MY_NAME_KEY = 'raclette-myname';
@@ -176,6 +167,63 @@
     }
 
     // ============================================================
+    // Chip
+    // ============================================================
+    function Chip({ entry, color, onDelete }) {
+      const dot = TAGS[entry.tag]?.dot;
+      const title = [
+        entry.name,
+        entry.note,
+        entry.tag !== 'none' ? TAGS[entry.tag]?.label : null,
+        `hinzugefügt ${formatRelative(entry.addedAt)}`
+      ].filter(Boolean).join(' · ');
+
+      return html`
+        <div
+          title=${title}
+          style=${{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '8px',
+            background: '#FFFFFF',
+            border: `1px solid ${color}40`,
+            borderRadius: '999px',
+            padding: '6px 6px 6px 12px',
+            fontSize: '14px',
+            color: 'var(--ink)',
+            lineHeight: 1.3,
+          }}
+        >
+          ${dot && html`
+            <span style=${{
+              width: '7px', height: '7px', borderRadius: '50%',
+              background: dot, flexShrink: 0, marginLeft: '-4px'
+            }}></span>
+          `}
+          <span>
+            <span style=${{ fontWeight: 500 }}>${entry.dish}</span>
+            ${entry.note && html`<${Fragment}><span style=${{ color: 'var(--ink-soft)', fontSize: '12px', marginLeft: '6px' }}>${entry.note}</span><//>`}
+            <span style=${{ color: 'var(--ink-soft)', marginLeft: '6px' }}>· ${entry.name}</span>
+          </span>
+          <button
+            onClick=${() => onDelete(entry)}
+            aria-label="entfernen"
+            style=${{
+              background: 'transparent',
+              border: 'none',
+              color: 'var(--ink-soft)',
+              cursor: 'pointer',
+              fontSize: '16px',
+              lineHeight: 1,
+              padding: '2px 6px',
+              borderRadius: '999px',
+            }}
+          >×</button>
+        </div>
+      `;
+    }
+
+    // ============================================================
     // App
     // ============================================================
     function PotluckPlanner() {
@@ -186,7 +234,7 @@
 
       const [name, setName]           = useState(localStorage.getItem(MY_NAME_KEY) || '');
       const [dish, setDish]           = useState('');
-      const [category, setCategory]   = useState('kaese');
+      const [category, setCategory]   = useState('drumherum');
       const [tag, setTag]             = useState('none');
       const [note, setNote]           = useState('');
       const [showForm, setShowForm]   = useState(false);
@@ -217,12 +265,7 @@
           doc(db, 'raclette-settings', 'main'),
           (snap) => {
             if (snap.exists()) {
-              const data = snap.data();
-              setSettings({
-                ...DEFAULT_SETTINGS,
-                ...data,
-                targets: { ...DEFAULT_SETTINGS.targets, ...(data.targets || {}) }
-              });
+              setSettings({ ...DEFAULT_SETTINGS, ...snap.data() });
             }
           },
           (err) => console.error('settings listener', err)
@@ -236,12 +279,6 @@
         if (name.trim()) localStorage.setItem(MY_NAME_KEY, name.trim());
       }, [name]);
 
-      const counts = useMemo(() => {
-        const c = Object.fromEntries(CATEGORIES.map(cat => [cat.id, 0]));
-        entries.forEach(e => { if (c[e.category] !== undefined) c[e.category]++; });
-        return c;
-      }, [entries]);
-
       const tagCounts = useMemo(() => {
         const c = { vegetarisch: 0, vegan: 0 };
         entries.forEach(e => { if (e.tag && c[e.tag] !== undefined) c[e.tag]++; });
@@ -249,9 +286,17 @@
       }, [entries]);
 
       const grouped = useMemo(() => {
-        const g = Object.fromEntries(CATEGORIES.map(cat => [cat.id, []]));
+        const g = {
+          ...Object.fromEntries(CATEGORIES.map(cat => [cat.id, []])),
+          equipment: [],
+        };
         entries.forEach(e => { if (g[e.category]) g[e.category].push(e); });
+        Object.values(g).forEach(list => list.sort((a, b) => a.addedAt - b.addedAt));
         return g;
+      }, [entries]);
+
+      const uniqueContributors = useMemo(() => {
+        return new Set(entries.map(e => e.name.toLowerCase().trim())).size;
       }, [entries]);
 
       const similar = useMemo(() => findSimilar(dish, entries), [dish, entries]);
@@ -324,7 +369,7 @@
         <div style=${{ maxWidth: '820px', margin: '0 auto', padding: '40px 24px 80px' }}>
 
           <!-- Header -->
-          <header style=${{ marginBottom: '36px' }}>
+          <header style=${{ marginBottom: '28px' }}>
             <div style=${{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '16px' }}>
               <div>
                 <h1 class="display" style=${{ fontSize: 'clamp(36px, 6vw, 54px)', fontWeight: 500, lineHeight: 1.05, margin: 0, letterSpacing: '-0.02em' }}>
@@ -340,12 +385,32 @@
                 bearbeiten
               </button>
             </div>
-            ${entries.length > 0 && html`
-              <div style=${{ marginTop: '20px', fontSize: '14px', color: 'var(--ink-soft)' }}>
-                ${entries.length} Beitrag${entries.length === 1 ? '' : 'e'} · ${tagCounts.vegan} vegan · ${tagCounts.vegetarisch} vegetarisch
-              </div>
-            `}
           </header>
+
+          <!-- Smart overview -->
+          <section style=${{
+            borderTop: '1px solid var(--line)',
+            borderBottom: '1px solid var(--line)',
+            padding: '14px 0',
+            marginBottom: '32px',
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'baseline',
+            gap: '18px',
+            fontSize: '14px',
+            color: 'var(--ink-soft)',
+          }}>
+            ${entries.length === 0 ? html`
+              <span style=${{ fontStyle: 'italic' }}>Noch keine Beiträge.</span>
+            ` : html`
+              <${Fragment}>
+                <span><strong style=${{ color: 'var(--ink)', fontWeight: 600 }}>${entries.length}</strong> Beitrag${entries.length === 1 ? '' : 'e'} von <strong style=${{ color: 'var(--ink)', fontWeight: 600 }}>${uniqueContributors}</strong> Person${uniqueContributors === 1 ? '' : 'en'}</span>
+                ${tagCounts.vegan > 0 && html`<span><strong style=${{ color: '#3F6B33', fontWeight: 600 }}>${tagCounts.vegan}</strong> vegan</span>`}
+                ${tagCounts.vegetarisch > 0 && html`<span><strong style=${{ color: '#7A9E5E', fontWeight: 600 }}>${tagCounts.vegetarisch}</strong> vegetarisch</span>`}
+                ${grouped.equipment.length > 0 && html`<span><strong style=${{ color: 'var(--ink)', fontWeight: 600 }}>${grouped.equipment.length}</strong> Equipment-Items</span>`}
+              <//>
+            `}
+          </section>
 
           ${connError && html`
             <div style=${{ background: '#FBE8DC', color: '#7A3A1F', padding: '12px', borderRadius: '6px', marginBottom: '20px', fontSize: '14px' }}>
@@ -353,46 +418,32 @@
             </div>
           `}
 
-          <!-- Balance overview -->
-          <section class="stat-grid" style=${{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px', marginBottom: '32px' }}>
-            ${CATEGORIES.map(cat => {
-              const count = counts[cat.id];
-              const target = settings.targets[cat.id] || 5;
-              const filled = Math.min(count, target);
-              const overflow = Math.max(0, count - target);
-              return html`
-                <div key=${cat.id} style=${{
-                  background: cat.bgSoft,
-                  borderRadius: '10px',
-                  padding: '20px 18px',
-                  border: `1px solid ${cat.color}20`,
-                }}>
-                  <div style=${{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: '10px' }}>
-                    <span class="display" style=${{ fontSize: '38px', fontWeight: 500, color: cat.color, lineHeight: 1 }}>${count}</span>
-                    <span class="display" style=${{ fontStyle: 'italic', fontSize: '16px', color: 'var(--ink-soft)' }}>Ziel ${target}</span>
-                  </div>
-                  <div style=${{ display: 'flex', gap: '4px', marginBottom: '12px' }}>
-                    ${Array.from({ length: target }).map((_, i) => html`
-                      <div key=${i} style=${{
-                        flex: 1,
-                        height: '6px',
-                        borderRadius: '3px',
-                        background: i < filled ? cat.color : `${cat.color}25`,
-                      }}></div>
-                    `)}
-                    ${overflow > 0 && html`
-                      <div style=${{ fontSize: '11px', color: cat.color, fontWeight: 600, alignSelf: 'center', marginLeft: '4px' }}>+${overflow}</div>
-                    `}
-                  </div>
-                  <div style=${{ fontSize: '13px', color: 'var(--ink)', fontWeight: 500 }}>${cat.name}</div>
-                </div>
-              `;
-            })}
+          <!-- Equipment section -->
+          <section style=${{ marginBottom: '40px' }}>
+            <div style=${{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: '12px' }}>
+              <h2 class="display" style=${{ fontSize: '14px', fontWeight: 500, color: 'var(--ink-soft)', textTransform: 'uppercase', letterSpacing: '0.12em', margin: 0 }}>
+                Equipment
+              </h2>
+              <button class="btn-link" onClick=${() => { setCategory('equipment'); setShowForm(true); }} style=${{ fontSize: '13px' }}>
+                + hinzufügen
+              </button>
+            </div>
+            ${grouped.equipment.length === 0 ? html`
+              <div style=${{ fontSize: '14px', color: 'var(--ink-soft)', fontStyle: 'italic' }}>
+                Raclette-Gerät, Verlängerungskabel, Pfännchen, Holzspatel…
+              </div>
+            ` : html`
+              <div style=${{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                ${grouped.equipment.map(entry => html`
+                  <${Chip} key=${entry.id} entry=${entry} color=${EQUIPMENT_CAT.color} onDelete=${handleDelete} />
+                `)}
+              </div>
+            `}
           </section>
 
           <!-- Add button / form -->
           ${!showForm ? html`
-            <div style=${{ marginBottom: '36px', textAlign: 'center' }}>
+            <div style=${{ marginBottom: '40px', textAlign: 'center' }}>
               <button class="btn-primary" onClick=${() => setShowForm(true)} style=${{ padding: '14px 28px', fontSize: '16px' }}>
                 + Beitrag eintragen
               </button>
@@ -403,7 +454,7 @@
               border: '1px solid var(--line)',
               borderRadius: '10px',
               padding: '24px',
-              marginBottom: '36px',
+              marginBottom: '40px',
             }}>
               <div class="display" style=${{ fontSize: '22px', fontWeight: 500, marginBottom: '20px', letterSpacing: '-0.01em' }}>
                 Was bringst du mit?
@@ -416,7 +467,7 @@
                 </div>
                 <div>
                   <label style=${{ fontSize: '12px', color: 'var(--ink-soft)', display: 'block', marginBottom: '6px' }}>Was bringst du</label>
-                  <input value=${dish} onInput=${(e) => setDish(e.target.value)} placeholder="z.B. Raclette-Käse" />
+                  <input value=${dish} onInput=${(e) => setDish(e.target.value)} placeholder=${category === 'equipment' ? 'z.B. Raclette-Gerät' : 'z.B. Raclette-Käse'} />
                 </div>
               </div>
 
@@ -431,11 +482,12 @@
                   <label style=${{ fontSize: '12px', color: 'var(--ink-soft)', display: 'block', marginBottom: '6px' }}>Kategorie</label>
                   <select value=${category} onChange=${(e) => setCategory(e.target.value)}>
                     ${CATEGORIES.map(c => html`<option key=${c.id} value=${c.id}>${c.name}</option>`)}
+                    <option value="equipment">Equipment</option>
                   </select>
                 </div>
                 <div>
                   <label style=${{ fontSize: '12px', color: 'var(--ink-soft)', display: 'block', marginBottom: '6px' }}>Ernährung</label>
-                  <select value=${tag} onChange=${(e) => setTag(e.target.value)}>
+                  <select value=${tag} onChange=${(e) => setTag(e.target.value)} disabled=${category === 'equipment'}>
                     ${Object.entries(TAGS).map(([k, v]) => html`<option key=${k} value=${k}>${v.label}</option>`)}
                   </select>
                 </div>
@@ -461,52 +513,30 @@
             </section>
           `}
 
-          <!-- Entry lists by category -->
+          <!-- Food sections as chip rows -->
           ${CATEGORIES.map(cat => {
             const items = grouped[cat.id];
             return html`
-              <section key=${cat.id} style=${{ marginBottom: '36px' }}>
-                <div style=${{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: '14px', paddingBottom: '10px', borderBottom: '1px solid var(--line)' }}>
-                  <h2 class="display" style=${{ fontSize: '22px', fontWeight: 500, color: cat.color, margin: 0, letterSpacing: '-0.01em' }}>
+              <section key=${cat.id} style=${{ marginBottom: '32px' }}>
+                <div style=${{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: '14px' }}>
+                  <h2 class="display" style=${{ fontSize: '24px', fontWeight: 500, color: cat.color, margin: 0, letterSpacing: '-0.01em' }}>
                     ${cat.name}
                   </h2>
-                  <span style=${{ fontSize: '13px', color: 'var(--ink-soft)' }}>${items.length}</span>
+                  <button class="btn-link" onClick=${() => { setCategory(cat.id); setShowForm(true); }} style=${{ fontSize: '13px' }}>
+                    + hinzufügen
+                  </button>
                 </div>
 
-                ${items.length === 0 ? null : html`
-                  <ul style=${{ listStyle: 'none', padding: 0, margin: 0 }}>
+                ${items.length === 0 ? html`
+                  <div style=${{ fontSize: '14px', color: 'var(--ink-soft)', fontStyle: 'italic' }}>
+                    noch nichts
+                  </div>
+                ` : html`
+                  <div style=${{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
                     ${items.map(entry => html`
-                      <li key=${entry.id} style=${{ display: 'flex', alignItems: 'flex-start', gap: '12px', padding: '12px 0', borderBottom: '1px solid #E5DFD280' }}>
-                        <div style=${{ flex: 1, minWidth: 0 }}>
-                          <div style=${{ display: 'flex', alignItems: 'baseline', gap: '10px', flexWrap: 'wrap' }}>
-                            <span style=${{ fontSize: '16px', fontWeight: 500, color: 'var(--ink)' }}>${entry.dish}</span>
-                            ${entry.tag !== 'none' && TAGS[entry.tag] && html`
-                              <span style=${{
-                                fontSize: '11px',
-                                fontWeight: 600,
-                                letterSpacing: '0.04em',
-                                textTransform: 'uppercase',
-                                color: TAGS[entry.tag].color,
-                                border: `1px solid ${TAGS[entry.tag].color}50`,
-                                padding: '2px 7px',
-                                borderRadius: '3px',
-                              }}>${TAGS[entry.tag].pill}</span>
-                            `}
-                          </div>
-                          <div style=${{ fontSize: '13px', color: 'var(--ink-soft)', marginTop: '3px' }}>
-                            ${entry.name}
-                            ${entry.note && html`<${Fragment}> · <span style=${{ fontStyle: 'italic' }}>${entry.note}</span><//>`}
-                          </div>
-                        </div>
-                        <button
-                          class="btn-link"
-                          onClick=${() => handleDelete(entry)}
-                          title="hinzugefügt ${formatRelative(entry.addedAt)}"
-                          style=${{ fontSize: '18px', lineHeight: 1, color: 'var(--ink-soft)' }}
-                        >×</button>
-                      </li>
+                      <${Chip} key=${entry.id} entry=${entry} color=${cat.color} onDelete=${handleDelete} />
                     `)}
-                  </ul>
+                  </div>
                 `}
               </section>
             `;
@@ -539,28 +569,8 @@
                   <input
                     value=${tempSettings.eventDate}
                     onInput=${(e) => setTempSettings({ ...tempSettings, eventDate: e.target.value })}
-                    placeholder="z.B. Samstag, 4. Juli · 18:00"
+                    placeholder="z.B. Silvester · ab 18:00"
                   />
-                </div>
-
-                <div style=${{ marginBottom: '24px' }}>
-                  <div style=${{ fontSize: '12px', color: 'var(--ink-soft)', marginBottom: '10px' }}>Zielanzahl pro Kategorie</div>
-                  ${CATEGORIES.map(cat => html`
-                    <div key=${cat.id} style=${{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '8px' }}>
-                      <span style=${{ fontSize: '14px', color: 'var(--ink)', flex: 1 }}>${cat.name}</span>
-                      <input
-                        type="number"
-                        min="1"
-                        max="30"
-                        value=${tempSettings.targets[cat.id]}
-                        onInput=${(e) => setTempSettings({
-                          ...tempSettings,
-                          targets: { ...tempSettings.targets, [cat.id]: parseInt(e.target.value) || 1 }
-                        })}
-                        style=${{ width: '70px' }}
-                      />
-                    </div>
-                  `)}
                 </div>
 
                 <div style=${{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
