@@ -176,7 +176,7 @@
 
   <script type="module">
     // ============================================================
-    // FIREBASE CONFIG — DIESEN BLOCK ERSETZEN MIT DEINEN WERTEN
+    // FIREBASE CONFIG – DIESEN BLOCK ERSETZEN MIT DEINEN WERTEN
     // (Siehe README, Schritt 3)
     // ============================================================
   
@@ -224,7 +224,7 @@
       vegan:       { label: 'Vegan',        pill: 'vegan',       short: 'vegan', bg: '#3F6B33', fg: '#FFFFFF' },
     };
 
-    // Vordefinierte Items — generisch gehalten, als Orientierung
+    // Vordefinierte Items – generisch gehalten, als Orientierung
     const SUGGESTIONS = {
       raclette: [
         // Käse
@@ -353,7 +353,7 @@
     }
 
     // ============================================================
-    // SuggestionChip — tap-barer Vorschlag
+    // SuggestionChip – tap-barer Vorschlag
     // ============================================================
     function SuggestionChip({ sug, onTap }) {
       const tag = TAGS[sug.tag];
@@ -398,7 +398,7 @@
     }
 
     // ============================================================
-    // StatusBanner — Ampel + Hinweis
+    // StatusBanner – Ampel + Hinweis
     // ============================================================
     const STATUS_STYLES = {
       red:    { bg: '#FBE8DC', dot: '#B5523E', label: '#7A3A1F' },
@@ -442,7 +442,7 @@
     }
 
     // ============================================================
-    // Sparkle — kleines Silvester-Signaturelement
+    // Sparkle – kleines Silvester-Signaturelement
     // ============================================================
     function Sparkle() {
       return html`
@@ -455,7 +455,7 @@
     }
 
     // ============================================================
-    // EquipmentItem — zeile in der Equipment-Checkliste
+    // EquipmentItem – zeile in der Equipment-Checkliste
     // ============================================================
     function EquipmentItem({ label, committed, onCommit, onDelete }) {
       const isCommitted = !!committed;
@@ -517,7 +517,7 @@
     }
 
     // ============================================================
-    // ListItem — eine Zeile in der Kategorie-Liste
+    // ListItem – eine Zeile in der Kategorie-Liste
     // ============================================================
     function ListItem({ entry, onDelete, onUpdateField }) {
       const tag = TAGS[entry.tag];
@@ -723,7 +723,7 @@
 
         // Rot: Grundfundament fehlt
         if (nKaese === 0) {
-          return { level: 'red', label: 'Noch kein Raclette möglich', hint: 'Käse fehlt — ohne geht nichts.' };
+          return { level: 'red', label: 'Noch kein Raclette möglich', hint: 'Käse fehlt – ohne geht nichts.' };
         }
         if (nPfaennchen === 0) {
           return { level: 'red', label: 'Noch kein Raclette möglich', hint: 'Käse allein wird langweilig. Noch nichts fürs Pfännchen dabei.' };
@@ -742,8 +742,8 @@
         if (tooFewPfaennchen || tooThinDrum || noGet || nothingToDrink || thinBasis) {
           let hint = null;
           if (noGet) hint = 'Getränke noch nicht geklärt.';
-          else if (nothingToDrink) hint = `Bisher nur ${getraenkeSonstige[0].dish} — fehlt was Alkoholfreies für zwischendurch.`;
-          else if (thinBasis) hint = `Nur ${getraenkeBasis[0].dish} als Basis — ein zweites alkoholfreies Getränk wäre gut.`;
+          else if (nothingToDrink) hint = `Bisher nur ${getraenkeSonstige[0].dish} – fehlt was Alkoholfreies für zwischendurch.`;
+          else if (thinBasis) hint = `Nur ${getraenkeBasis[0].dish} als Basis – ein zweites alkoholfreies Getränk wäre gut.`;
           else if (tooFewPfaennchen) hint = 'Noch wenig Auswahl fürs Pfännchen.';
           else if (tooThinDrum) hint = 'Drumherum ist noch dünn.';
           return { level: 'yellow', label: 'Fundament steht, noch ein bisschen knapp', hint };
