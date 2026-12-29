@@ -386,6 +386,49 @@
     }
 
     // ============================================================
+    // StatusBanner — Ampel + Hinweis
+    // ============================================================
+    const STATUS_STYLES = {
+      red:    { bg: '#FBE8DC', dot: '#B5523E', label: '#7A3A1F' },
+      yellow: { bg: '#FBF1D9', dot: '#D4A64D', label: '#6B5418' },
+      green:  { bg: '#E6F0D8', dot: '#4E7A4E', label: '#2F5A2F' },
+    };
+
+    function StatusBanner({ status }) {
+      const s = STATUS_STYLES[status.level];
+      return html`
+        <section style=${{
+          display: 'flex',
+          alignItems: 'flex-start',
+          gap: '14px',
+          padding: '14px 18px',
+          background: s.bg,
+          borderRadius: '8px',
+          marginBottom: '32px',
+        }}>
+          <span style=${{
+            width: '14px',
+            height: '14px',
+            borderRadius: '50%',
+            background: s.dot,
+            flexShrink: 0,
+            marginTop: '3px',
+          }}></span>
+          <div style=${{ flex: 1, minWidth: 0 }}>
+            <div style=${{ fontWeight: 600, fontSize: '14px', color: s.label, letterSpacing: '0.02em' }}>
+              ${status.label}
+            </div>
+            ${status.hint && html`
+              <div style=${{ fontSize: '13px', color: 'var(--ink-soft)', marginTop: '3px', lineHeight: 1.4 }}>
+                ${status.hint}
+              </div>
+            `}
+          </div>
+        </section>
+      `;
+    }
+
+    // ============================================================
     // Sparkle — kleines Silvester-Signaturelement
     // ============================================================
     function Sparkle() {
@@ -632,6 +675,42 @@
         return out;
       }, [grouped]);
 
+      // Status-Ampel: eine ehrliche Einschätzung, ob das Raclette steht
+      const status = useMemo(() => {
+        const normRac = grouped.raclette.map(e => normalizeForMatch(e.dish));
+        const hasKaese = normRac.some(n => /kaese|feta|mozzarella|hirten/.test(n));
+        const hasGemuese = normRac.some(n =>
+          /champignon|paprika|zucchini|tomate|brokkoli|mais|zwiebel|lauch|spinat|aubergine|ananas|pilz|gemuese/.test(n)
+        );
+        const normDrum = grouped.drumherum.map(e => normalizeForMatch(e.dish));
+        const hasBeilage = normDrum.some(n => /kartoffel|baguette|brot|fladen/.test(n));
+        const hasSekt = grouped.getraenke.some(e =>
+          /sekt|prosecco|champagner/i.test(e.dish)
+        );
+        const nRac = grouped.raclette.length;
+        const nGet = grouped.getraenke.length;
+
+        if (!hasKaese) {
+          return { level: 'red', label: 'Noch nicht bereit', hint: 'Noch kein Käse eingetragen. Ohne Käse geht nichts.' };
+        }
+        if (!hasBeilage) {
+          return { level: 'red', label: 'Noch nicht bereit', hint: 'Kartoffeln oder Brot fehlen als Beilage.' };
+        }
+        if (!hasGemuese) {
+          return { level: 'yellow', label: 'Kommt zusammen', hint: 'Noch kein Gemüse fürs Pfännchen.' };
+        }
+        if (nGet === 0) {
+          return { level: 'yellow', label: 'Kommt zusammen', hint: 'Noch keine Getränke zugesagt.' };
+        }
+        if (!hasSekt) {
+          return { level: 'yellow', label: 'Kommt zusammen', hint: 'Für Mitternacht wäre Sekt oder Prosecco gut.' };
+        }
+        if (nRac < 5) {
+          return { level: 'yellow', label: 'Kommt zusammen', hint: 'Mehr Vielfalt beim Grill wäre schön (mehr Gemüse oder Käse).' };
+        }
+        return { level: 'green', label: 'Steht', hint: null };
+      }, [grouped]);
+
       const similar = useMemo(() => findSimilar(dish, entries), [dish, entries]);
 
       async function handleAdd() {
@@ -806,6 +885,8 @@
             </div>
           `}
 
+          <!-- Status-Ampel -->
+          <${StatusBanner} status=${status} />
 
           <!-- Form (nur für eigene Einträge mit Menge) -->
           ${showForm && html`
