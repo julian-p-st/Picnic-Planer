@@ -880,45 +880,6 @@
             `;
           })}
 
-          <!-- Legende -->
-          <footer style=${{
-            marginTop: '48px',
-            paddingTop: '20px',
-            borderTop: '1px solid var(--line)',
-            fontSize: '12px',
-            color: 'var(--ink-soft)',
-            display: 'flex',
-            flexWrap: 'wrap',
-            gap: '18px',
-            alignItems: 'center',
-          }}>
-            <span style=${{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-              <span style=${{
-                background: TAGS.vegetarisch.bg,
-                color: TAGS.vegetarisch.fg,
-                fontSize: '10px',
-                fontWeight: 700,
-                letterSpacing: '0.06em',
-                padding: '2px 7px',
-                borderRadius: '3px',
-                lineHeight: 1.3,
-              }}>veg</span>
-              <span>vegetarisch</span>
-            </span>
-            <span style=${{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-              <span style=${{
-                background: TAGS.vegan.bg,
-                color: TAGS.vegan.fg,
-                fontSize: '10px',
-                fontWeight: 700,
-                letterSpacing: '0.06em',
-                padding: '2px 7px',
-                borderRadius: '3px',
-                lineHeight: 1.3,
-              }}>vegan</span>
-              <span>ohne tierische Produkte</span>
-            </span>
-          </footer>
 
           <!-- Settings modal -->
           ${editingSettings && html`
