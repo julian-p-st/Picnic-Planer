@@ -94,27 +94,28 @@
       border-bottom: 1px solid var(--line);
       min-width: 0;
     }
-    .col-dish {
-      font-weight: 500;
-      font-size: 15px;
-      color: var(--ink);
-      word-break: break-word;
-      min-width: 0;
-    }
-    .col-note {
+    .col-dish, .col-note {
       width: 100%;
       border: 1px solid transparent;
       background: transparent;
       padding: 6px 8px;
       border-radius: 4px;
-      font-size: 14px;
-      color: var(--ink);
       font-family: inherit;
       outline: none;
       cursor: text;
+      min-width: 0;
     }
-    .col-note:hover { background: #F7F6F3; }
-    .col-note:focus { background: #FFFFFF; border-color: var(--ink); }
+    .col-dish {
+      font-weight: 500;
+      font-size: 15px;
+      color: var(--ink);
+    }
+    .col-note {
+      font-size: 14px;
+      color: var(--ink);
+    }
+    .col-dish:hover, .col-note:hover { background: #F7F6F3; }
+    .col-dish:focus, .col-note:focus { background: #FFFFFF; border-color: var(--ink); }
     .col-name {
       font-size: 13px;
       color: var(--ink-soft);
@@ -223,6 +224,7 @@
         { dish: 'Champignons',            tag: 'vegan' },
         { dish: 'Paprika',                tag: 'vegan' },
         { dish: 'Zucchini',               tag: 'vegan' },
+        { dish: 'Aubergine',              tag: 'vegan' },
         { dish: 'Cherrytomaten',          tag: 'vegan' },
         { dish: 'Brokkoli',               tag: 'vegan' },
         { dish: 'Mais',                   tag: 'vegan' },
@@ -236,6 +238,7 @@
         // Brot
         { dish: 'Baguette',          tag: 'vegan' },
         { dish: 'Vollkornbrot',      tag: 'vegan' },
+        { dish: 'Kräuterbaguette',   tag: 'vegetarisch' },
         // Kartoffeln
         { dish: 'Kartoffeln',        tag: 'vegan' },
         // Salate
@@ -274,14 +277,18 @@
       ],
       getraenke: [
         { dish: 'Sekt',               tag: 'none' },
+        { dish: 'Prosecco',           tag: 'none' },
         { dish: 'Rotwein',            tag: 'none' },
         { dish: 'Weißwein',           tag: 'none' },
+        { dish: 'Rosé',               tag: 'none' },
         { dish: 'Bier',               tag: 'none' },
         { dish: 'Alkoholfreies Bier', tag: 'none' },
         { dish: 'Mineralwasser',      tag: 'vegan' },
         { dish: 'Apfelschorle',       tag: 'vegan' },
         { dish: 'Saft',               tag: 'vegan' },
         { dish: 'Cola / Limo',        tag: 'vegan' },
+        { dish: 'Punsch',             tag: 'vegan' },
+        { dish: 'Glühwein',           tag: 'none' },
       ],
       spass: [
         { dish: 'Wunderkerzen',     tag: 'none' },
@@ -456,20 +463,33 @@
     // ============================================================
     // ListItem — eine Zeile in der Kategorie-Liste
     // ============================================================
-    function ListItem({ entry, onDelete, onUpdateNote }) {
+    function ListItem({ entry, onDelete, onUpdateField }) {
       const tag = TAGS[entry.tag];
-      const [draft, setDraft] = useState(entry.note || '');
-      const [focused, setFocused] = useState(false);
+      const [draftDish, setDraftDish] = useState(entry.dish);
+      const [draftNote, setDraftNote] = useState(entry.note || '');
+      const [focusField, setFocusField] = useState(null);
 
-      // Externe Änderungen (Firestore) nur übernehmen, wenn nicht im Edit
+      // Externe Änderungen (Firestore) nur übernehmen, wenn das Feld nicht fokussiert ist
       useEffect(() => {
-        if (!focused) setDraft(entry.note || '');
-      }, [entry.note, focused]);
+        if (focusField !== 'dish') setDraftDish(entry.dish);
+      }, [entry.dish, focusField]);
 
-      async function save() {
-        const next = draft.trim();
+      useEffect(() => {
+        if (focusField !== 'note') setDraftNote(entry.note || '');
+      }, [entry.note, focusField]);
+
+      async function saveDish() {
+        const next = draftDish.trim();
+        if (!next) { setDraftDish(entry.dish); return; }
+        if (next !== entry.dish) {
+          await onUpdateField(entry, { dish: next });
+        }
+      }
+
+      async function saveNote() {
+        const next = draftNote.trim();
         if (next !== (entry.note || '')) {
-          await onUpdateNote(entry, next);
+          await onUpdateField(entry, { note: next });
         }
       }
 
@@ -478,16 +498,26 @@
           title=${`hinzugefügt ${formatRelative(entry.addedAt)}`}
           class="list-row"
         >
-          <span class="col-dish">${entry.dish}</span>
-
           <input
-            value=${draft}
-            onInput=${(e) => setDraft(e.target.value)}
-            onFocus=${() => setFocused(true)}
-            onBlur=${() => { save(); setFocused(false); }}
+            value=${draftDish}
+            onInput=${(e) => setDraftDish(e.target.value)}
+            onFocus=${() => setFocusField('dish')}
+            onBlur=${() => { saveDish(); setFocusField(null); }}
             onKeyDown=${(e) => {
               if (e.key === 'Enter')  { e.preventDefault(); e.target.blur(); }
-              if (e.key === 'Escape') { setDraft(entry.note || ''); e.target.blur(); }
+              if (e.key === 'Escape') { setDraftDish(entry.dish); e.target.blur(); }
+            }}
+            class="col-dish"
+          />
+
+          <input
+            value=${draftNote}
+            onInput=${(e) => setDraftNote(e.target.value)}
+            onFocus=${() => setFocusField('note')}
+            onBlur=${() => { saveNote(); setFocusField(null); }}
+            onKeyDown=${(e) => {
+              if (e.key === 'Enter')  { e.preventDefault(); e.target.blur(); }
+              if (e.key === 'Escape') { setDraftNote(entry.note || ''); e.target.blur(); }
             }}
             placeholder="+ Menge"
             class="col-note"
@@ -641,12 +671,12 @@
         }
       }
 
-      async function handleUpdateNote(entry, note) {
+      async function handleUpdateField(entry, updates) {
         try {
-          await updateDoc(doc(db, 'raclette-entries', entry.id), { note });
+          await updateDoc(doc(db, 'raclette-entries', entry.id), updates);
         } catch (e) {
           console.error(e);
-          window.alert('Konnte Menge nicht speichern.');
+          window.alert('Konnte Änderung nicht speichern.');
         }
       }
 
@@ -870,7 +900,7 @@
                         key=${entry.id}
                         entry=${entry}
                         onDelete=${handleDelete}
-                        onUpdateNote=${handleUpdateNote}
+                        onUpdateField=${handleUpdateField}
                       />
                     `)}
                   </div>
