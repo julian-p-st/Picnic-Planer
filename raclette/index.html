@@ -14,7 +14,7 @@
     :root {
       --ink: #2A2228;
       --ink-soft: #5A4F54;
-      --paper: #FAF8F3;
+      --paper: #FFFFFF;
       --line: #E5DFD2;
       --card: #FFFFFF;
     }
@@ -327,9 +327,6 @@
           <header style=${{ marginBottom: '36px' }}>
             <div style=${{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '16px' }}>
               <div>
-                <div style=${{ fontSize: '11px', letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--ink-soft)', marginBottom: '8px' }}>
-                  Wer bringt was mit
-                </div>
                 <h1 class="display" style=${{ fontSize: 'clamp(36px, 6vw, 54px)', fontWeight: 500, lineHeight: 1.05, margin: 0, letterSpacing: '-0.02em' }}>
                   ${settings.eventName}
                 </h1>
@@ -343,11 +340,11 @@
                 bearbeiten
               </button>
             </div>
-            <div style=${{ marginTop: '20px', fontSize: '14px', color: 'var(--ink-soft)' }}>
-              ${entries.length === 0
-                ? 'Noch leer — sei der oder die erste.'
-                : `${entries.length} Beitrag${entries.length === 1 ? '' : 'e'} · ${tagCounts.vegan} vegan · ${tagCounts.vegetarisch} vegetarisch`}
-            </div>
+            ${entries.length > 0 && html`
+              <div style=${{ marginTop: '20px', fontSize: '14px', color: 'var(--ink-soft)' }}>
+                ${entries.length} Beitrag${entries.length === 1 ? '' : 'e'} · ${tagCounts.vegan} vegan · ${tagCounts.vegetarisch} vegetarisch
+              </div>
+            `}
           </header>
 
           ${connError && html`
@@ -476,11 +473,7 @@
                   <span style=${{ fontSize: '13px', color: 'var(--ink-soft)' }}>${items.length}</span>
                 </div>
 
-                ${items.length === 0 ? html`
-                  <div class="display" style=${{ fontStyle: 'italic', color: 'var(--ink-soft)', fontSize: '15px', padding: '8px 0' }}>
-                    Noch nichts. Übernimmst du das?
-                  </div>
-                ` : html`
+                ${items.length === 0 ? null : html`
                   <ul style=${{ listStyle: 'none', padding: 0, margin: 0 }}>
                     ${items.map(entry => html`
                       <li key=${entry.id} style=${{ display: 'flex', alignItems: 'flex-start', gap: '12px', padding: '12px 0', borderBottom: '1px solid #E5DFD280' }}>
@@ -518,12 +511,6 @@
               </section>
             `;
           })}
-
-          <!-- Footer -->
-          <footer style=${{ marginTop: '60px', paddingTop: '24px', borderTop: '1px solid var(--line)', fontSize: '12px', color: 'var(--ink-soft)', lineHeight: 1.5 }}>
-            Alle mit dem Link sehen und können bearbeiten. Änderungen erscheinen live bei allen.
-            Vergesst das Equipment nicht — ohne Raclette-Gerät geht nix.
-          </footer>
 
           <!-- Settings modal -->
           ${editingSettings && html`
