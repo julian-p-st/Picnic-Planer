@@ -404,6 +404,7 @@
       red:    { bg: '#FBE8DC', dot: '#B5523E', label: '#7A3A1F' },
       yellow: { bg: '#FBF1D9', dot: '#D4A64D', label: '#6B5418' },
       green:  { bg: '#E6F0D8', dot: '#4E7A4E', label: '#2F5A2F' },
+      purple: { bg: '#ECDFF0', dot: '#7B4F96', label: '#4E2E66' },
     };
 
     function StatusBanner({ status }) {
@@ -689,57 +690,70 @@
 
       // Status-Ampel: realistische Einschätzung, keine Vorschrift
       const status = useMemo(() => {
-        // Normalisierte Käse-Erkennung in raclette-Sektion
+        // Käse in raclette-Sektion
         const kaeseItems = grouped.raclette.filter(e => {
           const n = normalizeForMatch(e.dish);
           return /kaese|feta|mozzarella|hirten|ziegen|camembert|brie|gouda/.test(n);
         });
-        const gemueseItems = grouped.raclette.filter(e => {
+        const pfaennchenItems = grouped.raclette.filter(e => {
           const n = normalizeForMatch(e.dish);
-          return /champignon|pilz|paprika|zucchini|tomate|brokkoli|mais|zwiebel|lauch|spinat|aubergine|ananas|gemuese|karotte|moehr|kartoffel/.test(n);
-        });
-        const fleischItems = grouped.raclette.filter(e => {
-          const n = normalizeForMatch(e.dish);
-          return /schinken|speck|salami|wurst|lachs|fleisch/.test(n);
+          return /champignon|pilz|paprika|zucchini|tomate|brokkoli|mais|zwiebel|lauch|spinat|aubergine|ananas|gemuese|karotte|moehr|schinken|speck|salami|wurst|lachs|fleisch/.test(n);
         });
 
-        // Beilage in drumherum (Kartoffeln/Brot ist das, was Raclette "satt" macht)
+        // Beilage: Kartoffeln oder Brot
         const normDrum = grouped.drumherum.map(e => normalizeForMatch(e.dish));
         const hasBeilage = normDrum.some(n => /kartoffel|baguette|brot|fladen/.test(n));
 
-        const nKaese = kaeseItems.length;
-        const nGemueseLike = gemueseItems.length + fleischItems.length; // Fleisch zählt als Pfännchen-Zutat mit
-        const nGet = grouped.getraenke.length;
-        const nDrum = grouped.drumherum.length;
+        // Getränke-Basis: etwas Alkoholfreies zum Durststillen.
+        // Nur Sekt + Wein zählt NICHT, weil niemand den ganzen Abend Sekt trinkt.
+        const getraenkeBasis = grouped.getraenke.filter(e => {
+          const n = normalizeForMatch(e.dish);
+          return /wasser|schorle|saft|limo|cola|sprite|fanta|eistee|alkoholfrei/.test(n);
+        });
+        const getraenkeSonstige = grouped.getraenke.filter(e => {
+          const n = normalizeForMatch(e.dish);
+          return !/wasser|schorle|saft|limo|cola|sprite|fanta|eistee|alkoholfrei/.test(n);
+        });
 
-        // Rot: ein echtes Fundament fehlt noch
+        const nKaese = kaeseItems.length;
+        const nPfaennchen = pfaennchenItems.length;
+        const nDrum = grouped.drumherum.length;
+        const nGet = grouped.getraenke.length;
+        const nSpass = grouped.spass.length;
+
+        // Rot: Grundfundament fehlt
         if (nKaese === 0) {
           return { level: 'red', label: 'Noch kein Raclette möglich', hint: 'Käse fehlt — ohne geht nichts.' };
         }
-        if (nGemueseLike === 0) {
+        if (nPfaennchen === 0) {
           return { level: 'red', label: 'Noch kein Raclette möglich', hint: 'Käse allein wird langweilig. Noch nichts fürs Pfännchen dabei.' };
         }
         if (!hasBeilage) {
           return { level: 'red', label: 'Noch kein Raclette möglich', hint: 'Keine Beilage zugesagt (Kartoffeln oder Brot).' };
         }
 
-        // Gelb: Fundament steht, aber knapp
-        // Für 6 Personen: ~2 Käsesorten, ~3 Pfännchen-Zutaten, mehr als Baguette alleine, ein paar Getränke
-        const tooFewKaese = nKaese < 2;
-        const tooFewPfaennchen = nGemueseLike < 3;
+        // Gelb: Essen in Ordnung, aber bei Getränken / Drumherum klemmt es
+        const tooFewPfaennchen = nPfaennchen < 3;
         const tooThinDrum = nDrum < 3;
         const noGet = nGet === 0;
+        const nothingToDrink = nGet > 0 && getraenkeBasis.length === 0;
 
-        if (tooFewKaese || tooFewPfaennchen || tooThinDrum || noGet) {
+        if (tooFewPfaennchen || tooThinDrum || noGet || nothingToDrink) {
           let hint = null;
-          if (tooFewPfaennchen) hint = 'Noch wenig Auswahl fürs Pfännchen.';
-          else if (tooFewKaese) hint = 'Nur eine Käsesorte, mehr Vielfalt wäre schön.';
+          if (noGet) hint = 'Getränke noch nicht geklärt.';
+          else if (nothingToDrink) hint = `Bisher nur ${getraenkeSonstige[0].dish} — fehlt was Alkoholfreies für zwischendurch.`;
+          else if (tooFewPfaennchen) hint = 'Noch wenig Auswahl fürs Pfännchen.';
           else if (tooThinDrum) hint = 'Drumherum ist noch dünn.';
-          else if (noGet) hint = 'Getränke noch nicht geklärt.';
           return { level: 'yellow', label: 'Fundament steht, noch ein bisschen knapp', hint };
         }
 
-        return { level: 'green', label: 'Sollte reichen', hint: null };
+        // Grün: Essen und Trinken komplett, aber noch kein Programm drumrum
+        if (nSpass === 0) {
+          return { level: 'green', label: 'Essen und Trinken stehen', hint: 'Spiele oder was Silvestriges ist noch nicht geplant.' };
+        }
+
+        // Lila: alles beisammen
+        return { level: 'purple', label: 'Alles bereit für einen schönen Abend', hint: null };
       }, [grouped]);
 
       const similar = useMemo(() => findSimilar(dish, entries), [dish, entries]);
